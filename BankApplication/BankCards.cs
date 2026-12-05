@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -29,7 +30,9 @@ namespace BankApplication
     #region ITarget
     public interface ITarget : IName
     {
-        bool IsCashbackAllowed { get; }                                                           // Поддерживается ли система кэшбэк при оплате на эту цель
+        double CashbackRate { get; }                                                       // Кешбек-ставка (%)
+        double MinCashbackAmount { get; }                                                  // Минимальная сумма оплаты для начисления кешбека
+
 
         bool CanDeposit(decimal amount);                                                   // Проверка для target-объекта
         BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);      // Проверка перед пополнением баланса
@@ -57,7 +60,8 @@ namespace BankApplication
         public PaymentAccount PaymentAccountCard { get; } = paymentAccount;
         public DateTime CreateAt { get; } = createAt;
         public DateTime? CloseAt { get; } = closeAt;        // Может быть NULL
-        public bool IsCashbackAllowed { get; } = false;
+        public double CashbackRate{ get; } = 0d;
+        public double MinCashbackAmount { get; } = 1000d;
         public decimal Balance { get; internal protected set; } = paymentAccount.Balance;
 
         public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
@@ -130,6 +134,43 @@ namespace BankApplication
             if (withdraw && canDeposit)
             {
                 decimal newBalanceSource = Balance - amount;                          // Заранее вычисляем новый баланс
+                CashBackStatus status;                                          // По умолчанию кешбека нет
+
+                decimal cashbackAmount = 0;                                           // По умолчанию кешбек равен 0
+                decimal newCashback = Cashback;                                 // По умолчанию новый кешбек равен старому
+
+                if (IsCashbackEnabled && target.IsCashbackAllowed && amount >= 10000)
+                {
+                    cashbackAmount = amount * 0.01m;
+                    newCashback = Cashback + cashbackAmount;
+
+                    if (newCashback > LimitCashback)
+                    {
+                        newCashback = LimitCashback;
+                        status = CashBackStatus.LimitExceede;
+                    }
+                    else status = CashBackStatus.NormalCashback;
+                }
+                else status = CashBackStatus.NoCashback;
+
+                return new DebitCardPreparePay(amount, newBalanceSource, target, Id, Balance, Cashback, cashbackAmount, newCashback, status);
+            }
+            else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
+        }
+
+        public override BasePreparePay PreparePay(IEnumerable<ReceiptItem> items, ITarget target)
+        {
+            if (target is not PaymentAccount) throw new Exception("Оплата возможна только на расчетный счет.");
+
+            var receiptLit = items?.ToList();
+            decimal totalAmount = receiptLit.Sum(items => items.TotalPrice);
+
+            bool withdraw = PossibleToWithdraw(totalAmount);
+            bool canDeposit = target.CanDeposit(totalAmount);
+
+            if (withdraw && canDeposit)
+            {
+                decimal newBalanceSource = Balance - totalAmount;                          // Заранее вычисляем новый баланс
                 CashBackStatus status;                                          // По умолчанию кешбека нет
 
                 decimal cashbackAmount = 0;                                           // По умолчанию кешбек равен 0
