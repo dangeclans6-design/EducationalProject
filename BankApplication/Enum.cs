@@ -22,6 +22,13 @@ namespace BankApplication
         Closed = 2      // Закрыта
     }
 
+    public enum AccountStatus
+    {
+        Frozen = 0,     // Заморожен
+        Active = 1,     // Активен
+        Closed = 2      // Закрыт
+    }
+
     public enum ClientType
     {
         Individual = 0,  // Физическое лицо

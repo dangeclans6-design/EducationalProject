@@ -10,96 +10,112 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace BankApplication
 {
-    #region BankCard + Interface
-
-    public interface ISource
+    #region IName
+    public interface IName
     {
-        string Name { get; }                                                         // Имя source-объекта
-
-        public bool PossibleToWithdraw(decimal amount);                              // Проверка для source-объекта
-        public BasePreparePay PreparePay(decimal amount, ITarget target);            // Проверка перед оплатой
-        public Task Pay(BasePreparePay preview);                                     // Оплата
+        string Name { get; }         // Имя объекта
     }
+    #endregion
 
-    public interface ITarget
+    #region ISource
+    public interface ISource : IName
     {
-        string Name { get; }                                                                      // Имя target-объекта
-        bool IsCashbackAllowed { get; }                                                           // Поддерживается ли система кэшбэка при оплате на эту цель
-
-        public bool CanDeposit(decimal amount);                                                   // Проверка для target-объекта
-        public BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);      // Проверка паеред пополнением баланса
-        public Task ReplenishBalance(BasePrepareReplenish preview);                               // Пополнить баланс карты
+        bool PossibleToWithdraw(decimal amount);                              // Проверка для source-объекта
+        BasePreparePay PreparePay(decimal amount, ITarget target);            // Проверка перед оплатой
+        Task Pay(BasePreparePay preview);                                     // Оплата
     }
+    #endregion
 
+    #region ITarget
+    public interface ITarget : IName
+    {
+        bool IsCashbackAllowed { get; }                                                           // Поддерживается ли система кэшбэк при оплате на эту цель
+
+        bool CanDeposit(decimal amount);                                                   // Проверка для target-объекта
+        BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);      // Проверка перед пополнением баланса
+        Task ReplenishBalance(BasePrepareReplenish preview);                               // Пополнить баланс карты
+    }
+    #endregion
+
+    #region ITransferable
     public interface ITransferable : ISource
     {
-        public BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);          // Проверка паеред перевовдом
-        public Task Transfer(BasePrepareTransfer preview);                                   // Перевести
+        BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);          // Проверка перед перевовдом
+        Task Transfer(BasePrepareTransfer preview);                                   // Перевести
     }
+    #endregion
 
-    public abstract class BankCard(int id, int clientid, string cardNumber, int status, string reason, DateTime createAt, DateTime closeAt) : ITransferable, ITarget
+    #region BankCard
+    public abstract class BankCard(int id, int clientid, string cardNumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt) : ITransferable, ITarget
     {
         public int Id { get; } = id;
         public int ClientId { get; } = clientid;
         public string CardNumber { get; } = cardNumber;
         public CardStatus Status { get; set; } = (CardStatus)status;
         public string Reason { get; set; } = reason;
+        public string Name { get; protected set; }
+        public PaymentAccount PaymentAccountCard { get; } = paymentAccount;
         public DateTime CreateAt { get; } = createAt;
-        public DateTime CloseAt { get; } = closeAt;
-        public string Name { get; }
+        public DateTime? CloseAt { get; } = closeAt;        // Может быть NULL
+        public bool IsCashbackAllowed { get; } = false;
+        public decimal Balance { get; protected set; } = paymentAccount.Balance;
 
         public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
         public abstract Task Pay(BasePreparePay preview);
 
         public abstract BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);
-        public abstract Task ReplenishBalance(BasePrepareReplenish preview);
-        
-        public abstract bool PossibleToWithdraw(decimal amount);
+        public abstract Task ReplenishBalance(BasePrepareReplenish preview);               
 
         public abstract BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);
         public abstract Task Transfer(BasePrepareTransfer preview);
-
-        public bool IsCashbackAllowed { get; } = false;
-        public abstract bool CanDeposit(decimal amount);
+        
+        public virtual bool PossibleToWithdraw(decimal amount)
+        {
+            return amount > 0 && Status == CardStatus.Active && PaymentAccountCard.Status == AccountStatus.Active;
+        }
+        public virtual bool CanDeposit(decimal amount)
+        {
+            return amount > 0 && Status == CardStatus.Active && PaymentAccountCard.Status == AccountStatus.Active;
+        }
         
     }
     #endregion
 
-
     #region Debit Card
     public class DebitCard : BankCard
     {
+        private decimal cashback;
+
         public decimal LimitBalance { get; } = 6000000;
         public bool IsCashbackEnabled { get; set; }
         public decimal LimitCashback { get; } = 400000;
-        public decimal Cashback { get; protected internal set; }
+        public decimal Cashback
+        {
+            get => cashback;
+            private set
+            {
+                if (value < 0 || value > LimitCashback) throw new Exception("Баланс кешбека не может быть отрицательным или больше лимита!");
+                cashback = value;
+            }
+        }
 
-        public DebitCard(int id, int clientid, string cardnumber, decimal balance, decimal cashback, int status, string reason, DateTime createAt, DateTime closeAt, int isCashbackEnabled) :
-        base(id, clientid, cardnumber, balance, status, reason, createAt, closeAt)
+        public DebitCard(int id, int clientid, string cardnumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt, decimal cashback, int isCashbackEnabled) : base(
+            id, clientid, cardnumber, status, reason, paymentAccount, createAt, closeAt)
         {
             Cashback = cashback;
-            IsCashbackEnabled = (isCashbackEnabled == 1);
-            Name = $"Дебетовая карта ****{CardNumber.Substring(12)}";
+            IsCashbackEnabled = (isCashbackEnabled == 1);            
 
-            NameSource = $"Дебетовая карта *{cardnumber.Substring(12)}";
-            NameTarget = $"Дебетовая карта *{cardnumber.Substring(12)}";
+            Name = $"Дебетовая карта *{cardnumber[12..]}";
         }
 
 
         public override bool PossibleToWithdraw(decimal amount)
         {
-            if (Status != CardStatus.Active) return false;
-            if (Balance < amount) return false;
-            if (amount <= 0 || amount > 500000) return false;
-
-            return true;
+            return base.PossibleToWithdraw(amount) && Balance >= amount;
         }
         public override bool CanDeposit(decimal amount)
         {
-            if (Status != CardStatus.Active || Balance + amount > LimitBalance) return false;
-            if (amount <= 0) return false;
-
-            return true;
+            return base.CanDeposit(amount) && (Balance + amount <= LimitBalance);
         }
 
 
@@ -296,37 +312,31 @@ namespace BankApplication
     {
         public int Id { get; } = id;                                                                  // Уникальный идентификатор счета в БД
         public int ClientId { get; } = clientId;                                                      // ID владельца счета (физического или юридического лица)
-        public string NameTarget { get; } = $"Расчетный счет *{accountNumber.Substring(16)}";         // Имя для target
-        public string NameSource { get; } = $"Расчетный счет *{accountNumber.Substring(16)}";         // Имя для source
+        public string Name { get; } = $"Расчетный счет *{accountNumber[16..]}";                       // Имя
         public string AccountNumber { get; } = accountNumber;                                         // Номер расчетного счета (20 цифр)
         public string Bic { get; } = bic;                                                             // БИК (Банковский идентификационный код) банка, в котором открыт этот счет (9 цифр)
         public string CorAccount { get; } = corAccount;                                               // Корреспондентский счет банка (20 цифр)
         public decimal Balance { get; set; } = balance;                                               // Текущий доступный остаток реальных денег на счете
         public Currency Currency { get; set; } = (Currency)currency;                                  // Валюта счета
         public decimal FrozenBalance { get; set; } = frozenBalance;                                   // Заблокированный или «замороженный» баланс
-        public CardStatus Status { get; set; } = (CardStatus)status;                                  // Состояние счета
+        public AccountStatus Status { get; set; } = (AccountStatus)status;                            // Состояние счета
         public string Reason { get; set; } = reason;                                                  // Причина статуса
         public DateTime OpenedAt { get; } = openedAt;                                                 // Дата открытия счета
         public DateTime? ClosedAt { get; } = closeAt;                                                 // Дата закрытия счета
 
+
+
         public bool IsCashbackAllowed { get; } = (isCashbackAllowed == 1);
 
 
-        public bool CanDeposit(decimal amount)              // Возможно ли сюда пополнить баланс (target)
+        public bool CanDeposit(decimal amount)              // Возможно ли сюда пополнить amount (target)
         {
-            if (amount < 0) return false;
-            if (Status != CardStatus.Active) return false;
-            
-            return true;
+            return amount > 0 && Status == AccountStatus.Active;
         }
 
-        public bool PossibleToWithdraw(decimal amount)      // Возможно от сюда что-либо оплатить (source)
+        public bool PossibleToWithdraw(decimal amount)      // Возможно ли от сюда оплатить amount (source)
         {
-            if (amount < 0) return false;
-            if (Balance < amount) return false;            
-            if (Status != CardStatus.Active) return false;
-
-            return true;
+            return amount > 0 && Status == AccountStatus.Active && Balance >= amount;
         }
 
 
