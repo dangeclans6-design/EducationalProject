@@ -12,40 +12,6 @@ namespace BankApplication
 {
     #region BankCard + Interface
 
-    #region Скрытое описание
-    /*
-    Интерфейс декларирурет, что свойства должны быть. В нем мы объявляем методы (без тела).
-    Данный интерфейс показывает что может делать каждая карта и какими свойствами она обладает обязательно
-
-    !!! На данный момент этот интерфейс является изыбточным (так как всего 1 класс BankCard подписан на него) !!!
-    */
-    #endregion
-    public interface IBankCard : ITarget, ITransferable
-    {
-        public int Id { get; }                          // ID карты в БД
-        public int ClientId { get; }                    // ID влдельца (клиента) в БД
-        public string CardNumber { get; }               // Номер карты (16 цифр)
-        public decimal Balance { get; }                 // Баланс карты
-        public CardStatus Status { get; }               // Статус карту (смотреть CardStatus)
-        public string Reason { get; }                   // Причина статуса (если не Active)
-        public DateTime CreateAt { get; }               // Дата открытия карты
-        public DateTime CloseAt { get; }                // Дата закрытия карты
-        public string Name { get; }                     // Имя карты (для форм)                   
-    }
-
-    #region Скрытое описание
-    /*
-    Эти интерфейсы обязуют любой объект (который его наследует) проверить, можно ли с него снять деньги
-    или проверить можно ли на него зачислить деньги.
-
-    ISource - интерфейс для объектов, которые могут быть источником (source)
-    ITarget - интерфейс для объектов, которые могут быть целью (target)
-
-    NameSource \ NameTarget - Название (например, "Карта *номер*" или "Bitcoin-кошелек")
-    PossibleToWithdraw - Проверить, если объект является источником (source) - можно ли списать деньги
-    CanDeposit - Проверка, если объект является целью (target) - можно ли пополнить деньги
-    */
-    #endregion
     public interface ISource
     {
         string NameSource { get; }                              // Имя source-объекта (источника)
