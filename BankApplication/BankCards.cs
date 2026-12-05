@@ -58,7 +58,7 @@ namespace BankApplication
         public DateTime CreateAt { get; } = createAt;
         public DateTime? CloseAt { get; } = closeAt;        // Может быть NULL
         public bool IsCashbackAllowed { get; } = false;
-        public decimal Balance { get; protected set; } = paymentAccount.Balance;
+        public decimal Balance { get; internal protected set; } = paymentAccount.Balance;
 
         public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
         public abstract Task Pay(BasePreparePay preview);
@@ -122,7 +122,7 @@ namespace BankApplication
         #region Оплата
         public override BasePreparePay PreparePay(decimal amount, ITarget target)
         {
-            if (target is not PaymentAccount) throw new Exception("Оплата возможна только на расчетный счет.");             // Защита: оплатить что-либо можно только на РС
+            if (target is not PaymentAccount) throw new Exception("Оплата возможна только на расчетный счет.");
 
             bool withdraw = PossibleToWithdraw(amount);
             bool canDeposit = target.CanDeposit(amount);
@@ -154,7 +154,7 @@ namespace BankApplication
             else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
         }
 
-        public override async Task Pay(BasePreparePay preview)          // Тут BasePreparePay => DebitCardPreparePay и по другому быть не может
+        public override async Task Pay(BasePreparePay preview)
         {
             if (preview is not DebitCardPreparePay debitPreview) throw new ArgumentException("Неверный тип данных для оплаты дебетовой картой.");
 
@@ -324,8 +324,6 @@ namespace BankApplication
         public DateTime OpenedAt { get; } = openedAt;                                                 // Дата открытия счета
         public DateTime? ClosedAt { get; } = closeAt;                                                 // Дата закрытия счета
 
-
-
         public bool IsCashbackAllowed { get; } = (isCashbackAllowed == 1);
 
 
@@ -440,7 +438,7 @@ namespace BankApplication
     }
     #endregion
 
-    #region Категории для оплаты
+    #region Каталог для оплаты
     public interface IPayCatalog
     {
         public int Id {  get; }
@@ -466,11 +464,23 @@ namespace BankApplication
     }
     #endregion
 
+    #region Чек для оплаты
+    public class ReceiptItem(string productName, decimal price, int quantity, decimal cashbackRate)
+    {
+        public string ProductName { get; } = productName;               // Наименование товара
+        public decimal Price { get; } = price;                          // Цена за единицу товара
+        public int Quantity { get; } = quantity;                        // Количество
+        public decimal CashbackRate { get; } = cashbackRate;            // Индивидуальный кешбек
+
+        public decimal TotalPrice => Price * Quantity;
+    }
+    #endregion
 
 
-        #region Request
 
-        // Класс для отображения данных запроса Клиента
+    #region Request
+
+    // Класс для отображения данных запроса Клиента
     public class Request(int id, int type, string cardNumber, int typeCard, DateTime timestamp, decimal newDeposit)
     {
         public int Id = id;
