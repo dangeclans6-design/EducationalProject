@@ -14,22 +14,19 @@ namespace BankApplication
 
     public interface ISource
     {
-        string NameSource { get; }                              // Имя source-объекта (источника)
+        string Name { get; }                                                         // Имя source-объекта
 
-        public bool PossibleToWithdraw(decimal amount);        // Проверка для source-объекта (источника)\
-
-
+        public bool PossibleToWithdraw(decimal amount);                              // Проверка для source-объекта
         public BasePreparePay PreparePay(decimal amount, ITarget target);            // Проверка перед оплатой
         public Task Pay(BasePreparePay preview);                                     // Оплата
     }
 
     public interface ITarget
     {
-        string NameTarget { get; }                              // Имя target-объекта
-        bool IsCashbackAllowed { get; }                         // Начисляется ли кэшбэк при оплате на эту цель
+        string Name { get; }                                                                      // Имя target-объекта
+        bool IsCashbackAllowed { get; }                                                           // Поддерживается ли система кэшбэка при оплате на эту цель
 
-        public bool CanDeposit(decimal amount);                // Проверка для target-объекта
-
+        public bool CanDeposit(decimal amount);                                                   // Проверка для target-объекта
         public BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);      // Проверка паеред пополнением баланса
         public Task ReplenishBalance(BasePrepareReplenish preview);                               // Пополнить баланс карты
     }
@@ -40,35 +37,29 @@ namespace BankApplication
         public Task Transfer(BasePrepareTransfer preview);                                   // Перевести
     }
 
-    public abstract class BankCard(int id, int clientid, string cardNumber, decimal balance, int status, string reason, DateTime createAt, DateTime closeAt) : IBankCard
+    public abstract class BankCard(int id, int clientid, string cardNumber, int status, string reason, DateTime createAt, DateTime closeAt) : ITransferable, ITarget
     {
-        // IBankCard
         public int Id { get; } = id;
         public int ClientId { get; } = clientid;
         public string CardNumber { get; } = cardNumber;
-        public decimal Balance { get; protected internal set; } = balance;
-        public CardStatus Status { get; protected set; } = (CardStatus)status;
-        public string Reason { get; protected set; } = reason;
+        public CardStatus Status { get; set; } = (CardStatus)status;
+        public string Reason { get; set; } = reason;
         public DateTime CreateAt { get; } = createAt;
         public DateTime CloseAt { get; } = closeAt;
-        public string Name { get; protected set; }
+        public string Name { get; }
 
         public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
         public abstract Task Pay(BasePreparePay preview);
 
         public abstract BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);
         public abstract Task ReplenishBalance(BasePrepareReplenish preview);
-
-        // ITransferable : ISource
-        public string NameSource { get; set; }
+        
         public abstract bool PossibleToWithdraw(decimal amount);
 
         public abstract BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);
         public abstract Task Transfer(BasePrepareTransfer preview);
 
-        // ITarget
-        public string NameTarget { get; set; }
-        public bool IsCashbackAllowed { get; } = false;         // Всегда ложно, так как оплатить с карты на карту невозможно (оплата всегда происходит наь счет)
+        public bool IsCashbackAllowed { get; } = false;
         public abstract bool CanDeposit(decimal amount);
         
     }
