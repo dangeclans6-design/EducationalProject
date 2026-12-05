@@ -3,15 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
 using System;
-//using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
-//using System.DirectoryServices.ActiveDirectory;
-using System.Linq;
 using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
-//using System.Security.Policy;
-//using System.Text;
-//using System.Threading;
+using System.Security.Policy;
+using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Transactions;
 using System.Windows.Forms;
@@ -637,6 +635,15 @@ namespace BankApplication
 
 
         #region Перевод с расчетного счета на дебетовую карту (Payment - D)
+
+        #region Пояснение (лично для меня)
+        /**
+        1. Создается объект соединения, и вызывается OpenAsync(). Теперь переменная connection представляет собой открытый канал связи с сервером MySQL
+        2. На базе открытого соединения стартует транзакция (BeginTransactionAsync()). Переменная transaction хранит её контекст — «контейнер» для будущих изменений
+        3. Создается объект SQL-команды, привязанный к соединению. Строкой cmdSource.Transaction = transaction; явно помещаем эту команду в созданную транзакцию. Теперь списание средств выполняется не само по себе, а как часть общей операции
+        4. Происходит то же самое для зачисления средств — создается команда cmdTarget и привязывается к той же самой переменной transaction
+        **/
+        #endregion
         public async static Task<bool> TransferPaymentToDebitCard(int idPayment, decimal newBalanceSource, decimal currentBalanceSource, int idCard, decimal newBalanceTarget, decimal currentBalanceTarget, decimal currentCashbackTarget)
         {
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
