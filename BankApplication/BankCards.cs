@@ -30,10 +30,6 @@ namespace BankApplication
     #region ITarget
     public interface ITarget : IName
     {
-        double CashbackRate { get; }                                                       // Кешбек-ставка (%)
-        double MinCashbackAmount { get; }                                                  // Минимальная сумма оплаты для начисления кешбека
-
-
         bool CanDeposit(decimal amount);                                                   // Проверка для target-объекта
         BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);      // Проверка перед пополнением баланса
         Task ReplenishBalance(BasePrepareReplenish preview);                               // Пополнить баланс карты
@@ -48,21 +44,52 @@ namespace BankApplication
     }
     #endregion
 
-    #region BankCard
-    public abstract class BankCard(int id, int clientid, string cardNumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt) : ITransferable, ITarget
+    #region ICashback
+    public interface ICashback
     {
-        public int Id { get; } = id;
-        public int ClientId { get; } = clientid;
-        public string CardNumber { get; } = cardNumber;
-        public CardStatus Status { get; set; } = (CardStatus)status;
-        public string Reason { get; set; } = reason;
+        double CashbackRate { get; }                                  // Общий кешбек объекта на всю сумму оплаты (онлайн магазина, продуктового магазина и т.д.)
+        double MinCashbackAmount { get; }                             // Минимальная сумма оплаты для начисления кешбека
+    }
+    #endregion
+
+    #region BankCard
+    public abstract class BankCard : ITransferable, ITarget
+    {
+        private PaymentAccount paymentAccountCard;
+        private string cardNumber;
+        private double cashbackRate;
+        private double minCashbackAmount;
+
+        public int Id { get; }
+        public int ClientId { get; }
+        public string CardNumber
+        {
+            get => cardNumber;
+            private set
+            {
+                if (cardNumber.Length != 20) ArgumentNullException.ThrowIfNull($"Длина номера карты должна состоять из 20-ти символов.");
+
+                cardNumber = value;
+            }
+        }
+        public CardStatus Status { get; set; }
+        public string Reason { get; set; }
         public string Name { get; protected set; }
-        public PaymentAccount PaymentAccountCard { get; } = paymentAccount;
-        public DateTime CreateAt { get; } = createAt;
-        public DateTime? CloseAt { get; } = closeAt;        // Может быть NULL
-        public double CashbackRate{ get; } = 0d;
-        public double MinCashbackAmount { get; } = 1000d;
-        public decimal Balance { get; internal protected set; } = paymentAccount.Balance;
+        public PaymentAccount PaymentAccountCard
+        {
+            get => paymentAccountCard;
+            private set
+            {
+                if (value == null) ArgumentNullException.ThrowIfNull($"Счет карты не может быть пустым (должен быть объект счета).");
+
+                paymentAccountCard = value;
+            }
+        }
+
+        public DateTime CreateAt { get; }
+        public DateTime? CloseAt { get; }                                          // Может быть NULL
+
+        public decimal Balance { get; internal protected set; }                    // Короткий доступ к балансу 
 
         public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
         public abstract Task Pay(BasePreparePay preview);
@@ -82,34 +109,67 @@ namespace BankApplication
             return amount > 0 && Status == CardStatus.Active && PaymentAccountCard.Status == AccountStatus.Active;
         }
         
+        public BankCard(int id, int clientid, string cardNumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt)
+        {
+            Id = id;
+            ClientId = clientid;
+            CardNumber = cardNumber;
+            Status = (CardStatus)status;
+            Reason = reason;
+            PaymentAccountCard = paymentAccount;
+            CreateAt = createAt;
+            CloseAt = closeAt;
+            MinCashbackAmount = paymentAccount.MinCashbackAmount;
+        }
     }
     #endregion
 
     #region Debit Card
-    public class DebitCard : BankCard
+    public class DebitCard : BankCard, ICashback
     {
         private decimal cashback;
+        private double cashbackRate;
+        private double minCashbackAmount;
 
         public decimal LimitBalance { get; } = 6000000;
-        public bool IsCashbackEnabled { get; set; }
         public decimal LimitCashback { get; } = 400000;
         public decimal Cashback
         {
             get => cashback;
             private set
             {
-                if (value < 0 || value > LimitCashback) throw new Exception("Баланс кешбека не может быть отрицательным или больше лимита!");
+                if (value < 0 || value > LimitCashback) throw new ArgumentOutOfRangeException(nameof(Cashback), $"Свойство должно быть неотрицательным и меньше {LimitCashback} ({nameof(LimitCashback)}).");
                 cashback = value;
             }
         }
+        public double CashbackRate
+        {
+            get => cashbackRate;
+            private set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(CashbackRate), "Свойство должно быть неотрицательным.");
 
-        public DebitCard(int id, int clientid, string cardnumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt, decimal cashback, int isCashbackEnabled) : base(
-            id, clientid, cardnumber, status, reason, paymentAccount, createAt, closeAt)
+                cashbackRate = value;
+            }
+        }
+        public double MinCashbackAmount
+        {
+            get => minCashbackAmount;
+            private set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(MinCashbackAmount), "Свойство должно быть неотрицательным.");
+
+                minCashbackAmount = value;
+            }
+        }
+
+        public DebitCard(int id, int clientid, string cardnumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt,
+            decimal cashback, double cashbackRate, double minCashbackAmount) : base(id, clientid, cardnumber, status, reason, paymentAccount, createAt, closeAt)
         {
             Cashback = cashback;
-            IsCashbackEnabled = (isCashbackEnabled == 1);            
-
             Name = $"Дебетовая карта *{cardnumber[12..]}";
+            CashbackRate = cashbackRate;
+            MinCashbackAmount = minCashbackAmount;
         }
 
 
@@ -128,16 +188,19 @@ namespace BankApplication
         {
             if (target is not PaymentAccount) throw new Exception("Оплата возможна только на расчетный счет.");
 
+            // Стандартные проверки
             bool withdraw = PossibleToWithdraw(amount);
             bool canDeposit = target.CanDeposit(amount);
 
             if (withdraw && canDeposit)
             {
-                decimal newBalanceSource = Balance - amount;                          // Заранее вычисляем новый баланс
+                decimal newBalanceSource = Balance - amount;                    // Вычисляем новый баланс
                 CashBackStatus status;                                          // По умолчанию кешбека нет
 
-                decimal cashbackAmount = 0;                                           // По умолчанию кешбек равен 0
+                decimal cashbackAmount = 0;                                     // По умолчанию кешбек равен 0
                 decimal newCashback = Cashback;                                 // По умолчанию новый кешбек равен старому
+
+                decimal selectMinAmountCashback = Math.Max(payme);
 
                 if (IsCashbackEnabled && target.IsCashbackAllowed && amount >= 10000)
                 {
@@ -341,15 +404,9 @@ namespace BankApplication
     #endregion
 
 
-    #region Расчетный счет
-
-    #region Скрытое описание
-    /*
-    В рамках данного проекта (приложения) расчетный счет (PaymentAccount) — это просто отдельный самостоятельный счет (не привязанный к картам, как в настоящих банках. Сделано для простоты.).
-    */
-    #endregion
-    public class PaymentAccount(int id, int clientId, string accountNumber, string bic, string corAccount, decimal balance, int currency, decimal frozenBalance, int status, string reason,
-                                DateTime openedAt, DateTime? closeAt, int isCashbackAllowed) : ITarget, ITransferable
+    #region PaymentAccount (Расчетный счет)
+    public abstract class PaymentAccount(int id, int clientId, string accountNumber, string bic, string corAccount, decimal balance, int currency, decimal frozenBalance, int status, string reason,
+                                DateTime openedAt, DateTime? closeAt, double cashbackRate, double minCashbackAmount) : ITarget, ITransferable, ICashback
     {
         public int Id { get; } = id;                                                                  // Уникальный идентификатор счета в БД
         public int ClientId { get; } = clientId;                                                      // ID владельца счета (физического или юридического лица)
@@ -364,8 +421,8 @@ namespace BankApplication
         public string Reason { get; set; } = reason;                                                  // Причина статуса
         public DateTime OpenedAt { get; } = openedAt;                                                 // Дата открытия счета
         public DateTime? ClosedAt { get; } = closeAt;                                                 // Дата закрытия счета
-
-        public bool IsCashbackAllowed { get; } = (isCashbackAllowed == 1);
+        public double CashbackRate { get; set; } = cashbackRate;                                      // Общий кешбек счета на всю сумму оплаты (онлайн магазина, продуктового магазина и т.д.)
+        public double MinCashbackAmount { get; set; } = minCashbackAmount;                            // Минимальная сумма оплаты для начисления кешбека
 
 
         public bool CanDeposit(decimal amount)              // Возможно ли сюда пополнить amount (target)
@@ -476,6 +533,20 @@ namespace BankApplication
 
         }
         #endregion
+    }
+    #endregion
+
+    #region PaymentAccountCard (Расчетный счет для карт)
+    public class PaymentAccountCard : PaymentAccount
+    {
+
+    }
+    #endregion
+
+    #region PaymentAccountLegalType (Расчетный счет для юр. лиц)
+    public class PaymentAccountLegalType : PaymentAccount, ICashback
+    {
+
     }
     #endregion
 

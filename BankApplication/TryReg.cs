@@ -10,23 +10,48 @@ using System.Windows.Forms;
 
 namespace BankApplication
 {
-    public class Client(int id, int clientType, string login, string password, string name1, string name2, string name3, string dateBirth, string numberPhone, string mail, DateTime createAt,
-                        List<BankCard> cards, List<PaymentAccount> paymentAccount)
+    public class Client
     {
-        public int Id { get; set; } = id;
-        public ClientType ClientType { get; set; } = (ClientType)clientType;
-        public string Login { get; set; } = login;
-        public string Password { get; set; } = password;
-        public string Name1 { get; set; } = name1;
-        public string Name2 { get; set; } = name2;
-        public string Name3 { get; set; } = name3;
-        public string DateBirth { get; set; } = dateBirth;
-        public string NumberPhone { get; set; } = numberPhone;
-        public string Mail { get; set; } = mail;
-        public DateTime CreateAt { get; } = createAt;
+        private readonly List<BankCard> cards;
 
-        public List<BankCard> Cards { get; set; } = cards;
-        public List<PaymentAccount> PaymentAccounts { get; set; } = paymentAccount;
+        public int Id { get; set; }
+        public ClientType ClientType { get; set; }
+        public string Login { get; set; }
+        public string Password { get; set; }
+        public string Name1 { get; set; }
+        public string Name2 { get; set; }
+        public string Name3 { get; set; }
+        public string DateBirth { get; set; }
+        public string NumberPhone { get; set; }
+        public string Mail { get; set; }
+        public DateTime CreateAt { get; }
+
+        public List<BankCard> Cards
+        {
+            get => cards ?? [];
+            private set
+            {
+
+            }
+        }
+        public List<PaymentAccount> PaymentAccounts { get; set; }
+
+        public Client(int id, int clientType, string login, string password, string name1, string name2, string name3, string dateBirth, string numberPhone, string mail, DateTime createAt,
+                        List<BankCard> cards, List<PaymentAccount> paymentAccount)
+        {
+            Id = id;
+            ClientType = (ClientType)clientType;
+            Login = login;
+            Password = password;
+            Name1 = name1;
+            Name2 = name2;
+            Name3 = name3;
+            DateBirth = dateBirth;
+            NumberPhone = numberPhone;
+            Mail = mail;
+            CreateAt = createAt;
+            PaymentAccounts = paymentAccount;
+        }
 
         public async Task<StructChangeDataClient> PrepareChangeDataClient(string newData, EnumChangeDataClient type)
         {
