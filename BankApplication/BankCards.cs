@@ -45,10 +45,20 @@ namespace BankApplication
     #endregion
 
     #region ICashback
-    public interface ICashback
+    public interface ICashbackTarget
     {
         double CashbackRate { get; }                                  // Общий кешбек объекта на всю сумму оплаты (онлайн магазина, продуктового магазина и т.д.)
         double MinCashbackAmount { get; }                             // Минимальная сумма оплаты для начисления кешбека
+    }
+    #endregion
+
+    #region ICashbackCard
+    public interface ICashbackCard
+    {
+        decimal BalanceCashback { get; }                // Баланс кешбека
+        decimal LimitCashback { get; }                  // Лимит баланса кешбека
+        decimal MinCashbackAmount { get; }              // Минимальная сумма оплаты для начисления кешбека
+        bool IsCashbackEnabled { get; }                 // Доступна ли функция кешбека
     }
     #endregion
 
@@ -57,37 +67,47 @@ namespace BankApplication
     {
         private PaymentAccount paymentAccountCard;
         private string cardNumber;
+        private CardStatus status;
 
-        public int Id { get; }
-        public int ClientId { get; }
+        public int Id { get; init; }
+        public int ClientId { get; init; }
         public string CardNumber
         {
             get => cardNumber;
-            private set
+            init
             {
-                if (cardNumber.Length != 20) ArgumentNullException.ThrowIfNull($"Длина номера карты должна состоять из 20-ти символов.");
+                if (string.IsNullOrEmpty(value) || value.Length != 20) throw new ArgumentException($"Длина номера карты должна состоять из 20-ти символов.");
 
                 cardNumber = value;
             }
         }
-        public CardStatus Status { get; set; }
+        public CardStatus Status
+        {
+            get => status;
+            set
+            {
+                status = value;
+                if (status == CardStatus.Active)
+                    Reason = null;
+            }
+        }
         public string Reason { get; set; }
-        public string Name { get; protected set; }
+        public virtual string Name { get; init; }
         public PaymentAccount PaymentAccountCard
         {
             get => paymentAccountCard;
-            private set
+            init
             {
-                if (value == null) ArgumentNullException.ThrowIfNull($"Счет карты не может быть пустым (должен быть объект счета).");
+                if (value == null) throw new Exception($"Счет карты не может быть пустым (должен быть объект счета).");
 
                 paymentAccountCard = value;
             }
         }
 
-        public DateTime CreateAt { get; }
-        public DateTime? CloseAt { get; }                                          // Может быть NULL
+        public DateTime CreateAt { get; init; }
+        public DateTime? CloseAt { get; init; }                                          // Может быть NULL
 
-        public decimal Balance { get; internal protected set; }                    // Короткий доступ к балансу 
+        public decimal Balance => PaymentAccountCard.Balance;                    // Короткий доступ к балансу 
 
         public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
         public abstract Task Pay(BasePreparePay preview);
@@ -106,40 +126,28 @@ namespace BankApplication
         {
             return amount > 0 && Status == CardStatus.Active && PaymentAccountCard.Status == AccountStatus.Active;
         }
-        
-        public BankCard(int id, int clientid, string cardNumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt)
-        {
-            Id = id;
-            ClientId = clientid;
-            CardNumber = cardNumber;
-            Status = (CardStatus)status;
-            Reason = reason;
-            PaymentAccountCard = paymentAccount;
-            CreateAt = createAt;
-            CloseAt = closeAt;
-        }
     }
     #endregion
 
     #region Debit Card
-    public class DebitCard : BankCard, ICashback
+    public class DebitCard : BankCard, ICashbackCard
     {
-        private decimal cashback;
-        private double minCashbackAmount;
+        private decimal balanceCashback;
+        private decimal minCashbackAmount;
 
+        public override string Name => $"Дебетовая карта *{CardNumber[12..]}";
         public decimal LimitBalance { get; } = 6000000;
         public decimal LimitCashback { get; } = 400000;
-        public decimal Cashback
+        public decimal BalanceCashback
         {
-            get => cashback;
+            get => balanceCashback;
             private set
             {
-                if (value < 0 || value > LimitCashback) throw new ArgumentOutOfRangeException(nameof(Cashback), $"Свойство должно быть неотрицательным и меньше {LimitCashback} ({nameof(LimitCashback)}).");
-                cashback = value;
+                if (value < 0 || value > LimitCashback) throw new ArgumentOutOfRangeException(nameof(BalanceCashback), $"Свойство должно быть неотрицательным и меньше {LimitCashback} ({nameof(LimitCashback)}).");
+                balanceCashback = value;
             }
         }
-        public double CashbackRate { get; private set; } = 0;
-        public double MinCashbackAmount
+        public decimal MinCashbackAmount
         {
             get => minCashbackAmount;
             private set
@@ -149,15 +157,7 @@ namespace BankApplication
                 minCashbackAmount = value;
             }
         }
-
-        public DebitCard(int id, int clientid, string cardnumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt,
-            decimal cashback, double minCashbackAmount) : base(id, clientid, cardnumber, status, reason, paymentAccount, createAt, closeAt)
-        {
-            Cashback = cashback;
-            Name = $"Дебетовая карта *{cardnumber[12..]}";
-            MinCashbackAmount = minCashbackAmount;
-        }
-
+        public bool IsCashbackEnabled { get; set; }
 
         public override bool PossibleToWithdraw(decimal amount)
         {
@@ -184,14 +184,14 @@ namespace BankApplication
                 CashBackStatus status;                                          // По умолчанию кешбека нет
 
                 decimal cashbackAmount = 0;                                     // По умолчанию кешбек равен 0
-                decimal newCashback = Cashback;                                 // По умолчанию новый кешбек равен старому
+                decimal newCashback = BalanceCashback;                                 // По умолчанию новый кешбек равен старому
 
                 decimal selectMinAmountCashback = Math.Max(payme);
 
                 if (IsCashbackEnabled && target.IsCashbackAllowed && amount >= 10000)
                 {
                     cashbackAmount = amount * 0.01m;
-                    newCashback = Cashback + cashbackAmount;
+                    newCashback = BalanceCashback + cashbackAmount;
 
                     if (newCashback > LimitCashback)
                     {
@@ -202,7 +202,7 @@ namespace BankApplication
                 }
                 else status = CashBackStatus.NoCashback;
 
-                return new DebitCardPreparePay(amount, newBalanceSource, target, Id, Balance, Cashback, cashbackAmount, newCashback, status);
+                return new DebitCardPreparePay(amount, newBalanceSource, target, Id, Balance, BalanceCashback, cashbackAmount, newCashback, status);
             }
             else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
         }
@@ -223,12 +223,12 @@ namespace BankApplication
                 CashBackStatus status;                                          // По умолчанию кешбека нет
 
                 decimal cashbackAmount = 0;                                           // По умолчанию кешбек равен 0
-                decimal newCashback = Cashback;                                 // По умолчанию новый кешбек равен старому
+                decimal newCashback = BalanceCashback;                                 // По умолчанию новый кешбек равен старому
 
                 if (IsCashbackEnabled && target.IsCashbackAllowed && amount >= 10000)
                 {
                     cashbackAmount = amount * 0.01m;
-                    newCashback = Cashback + cashbackAmount;
+                    newCashback = BalanceCashback + cashbackAmount;
 
                     if (newCashback > LimitCashback)
                     {
@@ -239,7 +239,7 @@ namespace BankApplication
                 }
                 else status = CashBackStatus.NoCashback;
 
-                return new DebitCardPreparePay(amount, newBalanceSource, target, Id, Balance, Cashback, cashbackAmount, newCashback, status);
+                return new DebitCardPreparePay(amount, newBalanceSource, target, Id, Balance, BalanceCashback, cashbackAmount, newCashback, status);
             }
             else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
         }
@@ -257,7 +257,7 @@ namespace BankApplication
                 if (!IsDbUpdate)
                     throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
 
-                Cashback = debitPreview.NewCashback;
+                BalanceCashback = debitPreview.NewCashback;
                 Balance = debitPreview.NewBalanceSource;
             }
             /*
@@ -302,7 +302,7 @@ namespace BankApplication
             {
                 decimal newBalanceSource = card.Balance - debitPreview.Amount;                                  // Новый баланс карты-источника (source-карты)
 
-                bool IsDbUpdate = await DataBase.ReplenishBalanceDebitCardFromDebitCard(Id, debitPreview.NewBalance, Balance, Cashback, card.Id, newBalanceSource, card.Balance, card.Cashback);
+                bool IsDbUpdate = await DataBase.ReplenishBalanceDebitCardFromDebitCard(Id, debitPreview.NewBalance, Balance, BalanceCashback, card.Id, newBalanceSource, card.Balance, card.BalanceCashback);
 
                 if (IsDbUpdate)
                 {
@@ -315,7 +315,7 @@ namespace BankApplication
             {
                 decimal newBalanceSource = paymentAccount.Balance - debitPreview.Amount;                        // Новый баланс счета-источника (source-карты)
 
-                bool IsDbUpdate = await DataBase.ReplenishBalanceDebitCardFromPaymentAccountCard(Id, debitPreview.NewBalance, Balance, Cashback, paymentAccount.Id, newBalanceSource);
+                bool IsDbUpdate = await DataBase.ReplenishBalanceDebitCardFromPaymentAccountCard(Id, debitPreview.NewBalance, Balance, BalanceCashback, paymentAccount.Id, newBalanceSource);
 
                 if (IsDbUpdate)
                 {
@@ -358,7 +358,7 @@ namespace BankApplication
             {
                 decimal newBalanceTarget = debit.Balance + preview.Amount;
 
-                bool IsDbUpdate = await DataBase.TransferDebitCardToDebitCard(Id, preview.NewBalance, Balance, Cashback, debit.Id, newBalanceTarget, debit.Balance, debit.Cashback);
+                bool IsDbUpdate = await DataBase.TransferDebitCardToDebitCard(Id, preview.NewBalance, Balance, BalanceCashback, debit.Id, newBalanceTarget, debit.Balance, debit.BalanceCashback);
 
                 if (IsDbUpdate)
                 {
@@ -372,7 +372,7 @@ namespace BankApplication
             {
                 decimal newBalanceTarget = payment.Balance + preview.Amount;
 
-                bool IsDbUpdate = await DataBase.TransferDebitCardToPayment(Id, preview.NewBalance, Balance, Cashback, payment.Id, newBalanceTarget, payment.Balance);
+                bool IsDbUpdate = await DataBase.TransferDebitCardToPayment(Id, preview.NewBalance, Balance, BalanceCashback, payment.Id, newBalanceTarget, payment.Balance);
 
                 if (IsDbUpdate)
                 {
@@ -465,7 +465,7 @@ namespace BankApplication
             {
                 decimal newBalanceTarget = debit.Balance + preview.Amount;
 
-                bool IsDbUpdate = await DataBase.TransferPaymentToDebitCard(Id, preview.NewBalance, Balance, debit.Id, newBalanceTarget, debit.Balance, debit.Cashback);
+                bool IsDbUpdate = await DataBase.TransferPaymentToDebitCard(Id, preview.NewBalance, Balance, debit.Id, newBalanceTarget, debit.Balance, debit.BalanceCashback);
 
                 if (IsDbUpdate)
                 {
@@ -542,7 +542,7 @@ namespace BankApplication
     #endregion
 
     #region PaymentAccountLegalType (Расчетный счет для юр. лиц)
-    public class PaymentAccountLegalType : PaymentAccount, ICashback
+    public class PaymentAccountLegalType : PaymentAccount, ICashbackTarget
     {
         private double cashbackRate;
         private double minCashbackAmount;
