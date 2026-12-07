@@ -57,8 +57,6 @@ namespace BankApplication
     {
         private PaymentAccount paymentAccountCard;
         private string cardNumber;
-        private double cashbackRate;
-        private double minCashbackAmount;
 
         public int Id { get; }
         public int ClientId { get; }
@@ -119,7 +117,6 @@ namespace BankApplication
             PaymentAccountCard = paymentAccount;
             CreateAt = createAt;
             CloseAt = closeAt;
-            MinCashbackAmount = paymentAccount.MinCashbackAmount;
         }
     }
     #endregion
@@ -128,7 +125,6 @@ namespace BankApplication
     public class DebitCard : BankCard, ICashback
     {
         private decimal cashback;
-        private double cashbackRate;
         private double minCashbackAmount;
 
         public decimal LimitBalance { get; } = 6000000;
@@ -142,16 +138,7 @@ namespace BankApplication
                 cashback = value;
             }
         }
-        public double CashbackRate
-        {
-            get => cashbackRate;
-            private set
-            {
-                if (value < 0) throw new ArgumentOutOfRangeException(nameof(CashbackRate), "Свойство должно быть неотрицательным.");
-
-                cashbackRate = value;
-            }
-        }
+        public double CashbackRate { get; private set; } = 0;
         public double MinCashbackAmount
         {
             get => minCashbackAmount;
@@ -164,11 +151,10 @@ namespace BankApplication
         }
 
         public DebitCard(int id, int clientid, string cardnumber, int status, string reason, PaymentAccount paymentAccount, DateTime createAt, DateTime? closeAt,
-            decimal cashback, double cashbackRate, double minCashbackAmount) : base(id, clientid, cardnumber, status, reason, paymentAccount, createAt, closeAt)
+            decimal cashback, double minCashbackAmount) : base(id, clientid, cardnumber, status, reason, paymentAccount, createAt, closeAt)
         {
             Cashback = cashback;
             Name = $"Дебетовая карта *{cardnumber[12..]}";
-            CashbackRate = cashbackRate;
             MinCashbackAmount = minCashbackAmount;
         }
 
@@ -405,8 +391,8 @@ namespace BankApplication
 
 
     #region PaymentAccount (Расчетный счет)
-    public abstract class PaymentAccount(int id, int clientId, string accountNumber, string bic, string corAccount, decimal balance, int currency, decimal frozenBalance, int status, string reason,
-                                DateTime openedAt, DateTime? closeAt, double cashbackRate, double minCashbackAmount) : ITarget, ITransferable, ICashback
+    public abstract class PaymentAccount(int id, int clientId, string accountNumber, string bic, string corAccount, decimal balance, int currency,
+                                    decimal frozenBalance, int status, string reason, DateTime openedAt, DateTime? closeAt) : ITarget, ITransferable
     {
         public int Id { get; } = id;                                                                  // Уникальный идентификатор счета в БД
         public int ClientId { get; } = clientId;                                                      // ID владельца счета (физического или юридического лица)
@@ -421,23 +407,42 @@ namespace BankApplication
         public string Reason { get; set; } = reason;                                                  // Причина статуса
         public DateTime OpenedAt { get; } = openedAt;                                                 // Дата открытия счета
         public DateTime? ClosedAt { get; } = closeAt;                                                 // Дата закрытия счета
-        public double CashbackRate { get; set; } = cashbackRate;                                      // Общий кешбек счета на всю сумму оплаты (онлайн магазина, продуктового магазина и т.д.)
-        public double MinCashbackAmount { get; set; } = minCashbackAmount;                            // Минимальная сумма оплаты для начисления кешбека
 
 
-        public bool CanDeposit(decimal amount)              // Возможно ли сюда пополнить amount (target)
+        public virtual bool CanDeposit(decimal amount)              // Возможно ли сюда пополнить amount (target)
         {
             return amount > 0 && Status == AccountStatus.Active;
         }
 
-        public bool PossibleToWithdraw(decimal amount)      // Возможно ли от сюда оплатить amount (source)
+        public virtual bool PossibleToWithdraw(decimal amount)      // Возможно ли от сюда оплатить amount (source)
         {
             return amount > 0 && Status == AccountStatus.Active && Balance >= amount;
         }
 
+        public abstract BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);
+        public abstract Task Transfer(BasePrepareTransfer preview);
+        public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
+
+        public abstract Task Pay(BasePreparePay preview);
+
+        public abstract BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);
+        public abstract Task ReplenishBalance(BasePrepareReplenish preview);
+    }
+    #endregion
+
+    #region PaymentAccountNaturalPerson (Расчетный счет для физ. лиц)
+    public class PaymentAccountNaturalPerson : PaymentAccount
+    {
+        public PaymentAccountNaturalPerson(int id, int clientId, string accountNumber, string bic, string corAccount, decimal balance, int currency, decimal frozenBalance, int status, string reason,
+                                DateTime openedAt, DateTime? closeAt, double cashbackRate, double minCashbackAmount) : base(
+                                    id, clientId, accountNumber, bic, corAccount, balance, currency, frozenBalance, status, reason, openedAt, closeAt)
+        {
+            
+        }
+
 
         #region Перевод денег
-        public BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target)
+        public override BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target)
         {
             bool withdraw = PossibleToWithdraw(amount);
             bool canDeposit = target.CanDeposit(amount);
@@ -451,7 +456,7 @@ namespace BankApplication
             else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
         }
 
-        public async Task Transfer(BasePrepareTransfer preview)
+        public override async Task Transfer(BasePrepareTransfer preview)
         {
             if (preview is not PaymountAccountPrepareTransfer)
                 throw new ArgumentException("Неверный тип данных для перевода с расчетного счета");             // Защита, если вдруг будет передан неверный тип данных (на всякий случай)
@@ -487,7 +492,7 @@ namespace BankApplication
         #endregion
 
         #region Оплата
-        public BasePreparePay PreparePay(decimal amount, ITarget target)
+        public override BasePreparePay PreparePay(decimal amount, ITarget target)
         {
             bool withdraw = PossibleToWithdraw(amount);
             bool candeposit = target.CanDeposit(amount);
@@ -501,7 +506,7 @@ namespace BankApplication
             else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
         }
 
-        public async Task Pay(BasePreparePay preview)
+        public override async Task Pay(BasePreparePay preview)
         {
             if (preview is PaymountAccountPreparePay paymountPreview)
             {
@@ -524,11 +529,11 @@ namespace BankApplication
         #endregion
 
         #region Пополнение баланса (ПОКА НЕДОСТУПНО)
-        public BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source)
+        public override BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source)
         {
             throw new NotImplementedException("Временно недоустпуно.");
         }
-        public async Task ReplenishBalance(BasePrepareReplenish preview)
+        public override async Task ReplenishBalance(BasePrepareReplenish preview)
         {
 
         }
@@ -536,17 +541,69 @@ namespace BankApplication
     }
     #endregion
 
-    #region PaymentAccountCard (Расчетный счет для карт)
-    public class PaymentAccountCard : PaymentAccount
-    {
-
-    }
-    #endregion
-
     #region PaymentAccountLegalType (Расчетный счет для юр. лиц)
     public class PaymentAccountLegalType : PaymentAccount, ICashback
     {
+        private double cashbackRate;
+        private double minCashbackAmount;
 
+        public double CashbackRate
+        {
+            get => cashbackRate;
+            private set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(CashbackRate), "Свойство должно быть неотрицательным.");
+
+                cashbackRate = value;
+            }
+        }
+        public double MinCashbackAmount
+        {
+            get => minCashbackAmount;
+            private set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(MinCashbackAmount), "Свойство должно быть неотрицательным.");
+
+                minCashbackAmount = value;
+            }
+        }
+
+        public PaymentAccountLegalType(int id, int clientId, string accountNumber, string bic, string corAccount, decimal balance, int currency, decimal frozenBalance, int status, string reason,
+                                DateTime openedAt, DateTime? closeAt, double cashbackRate, double minCashbackAmount) : base(
+                                    id, clientId, accountNumber, bic, corAccount, balance, currency, frozenBalance, status, reason, openedAt, closeAt)
+        {
+            CashbackRate = cashbackRate;
+            MinCashbackAmount = minCashbackAmount;
+        }
+
+
+        public override BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target)
+        {
+            throw new NotImplementedException("Пока недоступно");
+        }
+        public override async Task Transfer(BasePrepareTransfer preview)
+        {
+            throw new NotImplementedException("Пока недоступно");
+        }
+
+        public override BasePreparePay PreparePay(decimal amount, ITarget target)
+        {
+            throw new NotImplementedException("Пока недоступно");
+        }
+
+        public override async Task Pay(BasePreparePay preview)
+        {
+            throw new NotImplementedException("Пока недоступно");
+        }
+
+        public override BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source)
+        {
+            throw new NotImplementedException("Пока недоступно");
+        }
+        public override async Task ReplenishBalance(BasePrepareReplenish preview)
+        {
+            throw new NotImplementedException("Пока недоступно");
+        }
     }
     #endregion
 
@@ -590,8 +647,11 @@ namespace BankApplication
 
 
 
-    #region Request
 
+
+
+    #region Request (НЕ ТРОГАТЬ)
+    /*
     // Класс для отображения данных запроса Клиента
     public class Request(int id, int type, string cardNumber, int typeCard, DateTime timestamp, decimal newDeposit)
     {
@@ -626,21 +686,6 @@ namespace BankApplication
         public DateTime DateAnswer = dateAnswer;
         public int Done = done;
     }
-
-    #endregion
-
-
-    #region Notifications
-
-    public class Notifications(int id, int clientid, string title, string message, DateTime creaateat)
-    {
-        // АвтоСвойства (Auto-Properties)
-        public int Id { get; } = id;
-        public int ClientId { get; } = clientid;
-        public string Title { get; } = title;
-        public string Message { get; } = message;
-        public DateTime CreateAt { get; } = creaateat;
-    }
-    
+    */
     #endregion
 }
