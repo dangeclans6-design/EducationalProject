@@ -170,92 +170,85 @@ namespace BankApplication
 
 
         #region Оплата
+        private (decimal cashbackAmount, decimal newBalanceCashback, CashBackStatus cashbackStatus) CalculateCashback(decimal totalAmount, decimal rawCashback, decimal targetMinCashbackAmount)
+        {
+            decimal selectMinAmount = Math.Max(targetMinCashbackAmount, MinCashbackAmount);
+
+            if (!IsCashbackEnabled || totalAmount < selectMinAmount || rawCashback == 0)
+                return (0m, BalanceCashback, CashBackStatus.NoCashback);
+
+            if (BalanceCashback + rawCashback > LimitCashback)
+                return (rawCashback, LimitCashback, CashBackStatus.LimitExceede);
+
+            return (rawCashback, BalanceCashback + rawCashback, CashBackStatus.NormalCashback);
+        }
+
         public override BasePreparePay PreparePay(decimal amount, ITarget target)
         {
             if (target is not PaymentAccountLegalType paymentAccount) throw new Exception("Оплата возможна только на юридический расчетный счет.");
 
-            // Стандартные проверки
-            bool withdraw = PossibleToWithdraw(amount);
-            bool canDeposit = target.CanDeposit(amount);
+            if (!PossibleToWithdraw(amount) || !target.CanDeposit(amount))
+                throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
 
-            if (withdraw && canDeposit)
+            decimal newBalanceSource = Balance - amount;
+            decimal rawCashback = amount * (decimal)(paymentAccount.CashbackRate / 100);
+
+            var (cashbackAmount, newBalanceCashback, cashbackStatus) = CalculateCashback(amount, rawCashback, paymentAccount.MinCashbackAmount);
+
+            #region Объект возврата
+            var outDebitCardPreparePay = new DebitCardPreparePay
             {
-                decimal newBalanceSource = Balance - amount;                    // Вычисляем новый баланс
-                var cashbackStatus = CashBackStatus.NoCashback;                         // По умолчанию кешбека нет
-                decimal cashbackAmount = 0;                                     // По умолчанию кешбек равен 0
-                decimal newBalanceCashback = BalanceCashback;                          // По умолчанию новый кешбек равен старому
+                Amount = amount,
+                NewBalanceSource = newBalanceSource,
+                Target = target,
+                CardIdSource = Id,
+                CurrentBalance = Balance,
+                CurrentBalanceCashback = BalanceCashback,
+                CashbackAmount = cashbackAmount,
+                NewBalanceCashback = newBalanceCashback,
+                CashbackStatus = cashbackStatus
+            };
+            #endregion
 
-                decimal selectMinAmountCashback = Math.Max(paymentAccount.minCashbackAmount, MinCashbackAmount);
-
-                if (IsCashbackEnabled && amount > selectMinAmountCashback)
-                {
-                    cashbackAmount = amount * (decimal)(paymentAccount.CashbackRate / 100);
-                    newBalanceCashback = BalanceCashback + cashbackAmount;
-
-                    if (newBalanceCashback > LimitCashback)
-                    {
-                        newBalanceCashback = LimitCashback;
-                        cashbackStatus = CashBackStatus.LimitExceede;
-                    }
-                    else cashbackStatus = CashBackStatus.NormalCashback;
-                }
-                else cashbackStatus = CashBackStatus.NoCashback;
-
-                #region Объект возврата
-                var outDebitCardPreparePay = new DebitCardPreparePay
-                {
-                    Amount = amount,
-                    NewBalanceSource = newBalanceSource,
-                    Target = target,
-                    CardIdSource = Id,
-                    CurrentBalance = Balance,
-                    CurrentBalanceCashback = BalanceCashback,
-                    CashbackAmount = cashbackAmount,
-                    NewBalanceCashback = newBalanceCashback,
-                    CashbackStatus = cashbackStatus
-                };
-                #endregion
-
-                return outDebitCardPreparePay;
-            }
-            else throw new Exception($"Произошла непредвиденная ошибка!{Environment.NewLine}Пожалуйста, обновите страницу или повторите попытку позже.");
+            return outDebitCardPreparePay;
         }
 
-        public override BasePreparePay PreparePay(IEnumerable<ReceiptItem> items, ITarget target)
+        public BasePreparePay PreparePay(IEnumerable<ReceiptItem> items, ITarget target)
         {
-            if (target is not PaymentAccount) throw new Exception("Оплата возможна только на расчетный счет.");
+            ArgumentNullException.ThrowIfNull(items);
 
-            var receiptLit = items?.ToList();
-            decimal totalAmount = receiptLit.Sum(items => items.TotalPrice);
+            if (target is not PaymentAccountLegalType paymentAccount) throw new Exception("Оплата возможна только на юридический расчетный счет.");            
 
-            bool withdraw = PossibleToWithdraw(totalAmount);
-            bool canDeposit = target.CanDeposit(totalAmount);
+            decimal totalAmount = items.Sum(elem => elem.TotalPrice);
 
-            if (withdraw && canDeposit)
+            if (!PossibleToWithdraw(totalAmount) || !target.CanDeposit(totalAmount))
+                throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
+
+            decimal newBalanceSource = Balance - totalAmount;
+            decimal rawCashback = items.Sum(elem =>
             {
-                decimal newBalanceSource = Balance - totalAmount;                          // Заранее вычисляем новый баланс
-                CashBackStatus status;                                          // По умолчанию кешбека нет
+                double selectCashbackRate = Math.Max(paymentAccount.CashbackRate, elem.CashbackRate);
+                return elem.TotalPrice * (decimal)(selectCashbackRate / 100);
+            });
 
-                decimal cashbackAmount = 0;                                           // По умолчанию кешбек равен 0
-                decimal newCashback = BalanceCashback;                                 // По умолчанию новый кешбек равен старому
+            var (cashbackAmount, newBalanceCashback, cashbackStatus) = CalculateCashback(totalAmount, rawCashback, paymentAccount.MinCashbackAmount);
 
-                if (IsCashbackEnabled && target.IsCashbackAllowed && amount >= 10000)
-                {
-                    cashbackAmount = amount * 0.01m;
-                    newCashback = BalanceCashback + cashbackAmount;
+            #region Объект возврата
+            var outDebitCardPreparePay = new DebitCardPreparePay
+            {
+                Amount = totalAmount,
+                NewBalanceSource = newBalanceSource,
+                Target = target,
+                CardIdSource = Id,
+                CurrentBalance = Balance,
+                CurrentBalanceCashback = BalanceCashback,
+                CashbackAmount = cashbackAmount,
+                NewBalanceCashback = newBalanceCashback,
+                CashbackStatus = cashbackStatus
+            };
+            #endregion
 
-                    if (newCashback > LimitCashback)
-                    {
-                        newCashback = LimitCashback;
-                        status = CashBackStatus.LimitExceede;
-                    }
-                    else status = CashBackStatus.NormalCashback;
-                }
-                else status = CashBackStatus.NoCashback;
-
-                return new DebitCardPreparePay(amount, newBalanceSource, target, Id, Balance, BalanceCashback, cashbackAmount, newCashback, status);
-            }
-            else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
+            return outDebitCardPreparePay;
         }
 
         public override async Task Pay(BasePreparePay preview)
@@ -688,13 +681,12 @@ namespace BankApplication
     #endregion
 
     #region Чек для оплаты
-    public class ReceiptItem(string productName, decimal price, int quantity, decimal cashbackRate)
+    public class ReceiptItem
     {
-        public string ProductName { get; } = productName;               // Наименование товара
-        public decimal Price { get; } = price;                          // Цена за единицу товара
-        public int Quantity { get; } = quantity;                        // Количество
-        public decimal CashbackRate { get; } = cashbackRate;            // Индивидуальный кешбек
-
+        public string ProductName { get; init; }                     // Наименование товара
+        public decimal Price { get; init; }                          // Цена за единицу товара
+        public int Quantity { get; init; }                           // Количество
+        public double CashbackRate { get; init; }                    // Индивидуальный кешбек
         public decimal TotalPrice => Price * Quantity;
     }
     #endregion
