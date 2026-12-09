@@ -68,10 +68,10 @@ namespace BankApplication
                     AND Reason IS NULL
                     AND CashBack = @currentCashbackSource";
                 cmdSource.Parameters.AddWithValue("newBalanceSource", debitPreview.NewBalanceSource);
-                cmdSource.Parameters.AddWithValue("newCashbackSource", debitPreview.NewCashback);
+                cmdSource.Parameters.AddWithValue("newCashbackSource", debitPreview.NewBalanceCashback);
                 cmdSource.Parameters.AddWithValue("id", debitPreview.CardIdSource);
                 cmdSource.Parameters.AddWithValue("currentBalanceSource", debitPreview.CurrentBalance); ;
-                cmdSource.Parameters.AddWithValue("currentCashbackSource", debitPreview.CurrentCashback);
+                cmdSource.Parameters.AddWithValue("currentCashbackSource", debitPreview.CurrentBalanceCashback);
 
                 int sourceRows = await cmdSource.ExecuteNonQueryAsync();
 

@@ -111,23 +111,23 @@ namespace BankApplication
     #endregion
 
     #region Классы-хранилища для методов оплаты
-    public abstract class BasePreparePay(decimal amount, decimal newBalanceSource, ITarget target)
+    public abstract class BasePreparePay
     {
-        public decimal Amount { get; } = amount;                                        // Сумма оплаты
-        public decimal NewBalanceSource { get; } = newBalanceSource;                    // Заранее вычесленный новый баланс
-        public ITarget Target { get; } = target;                                        // Цель (target). Куда "уходят" деньги
+        public decimal Amount { get; init; }                                       // Сумма оплаты
+        public decimal NewBalanceSource { get; init; }                    // Заранее вычесленный новый баланс
+        public ITarget Target { get; init; }                                        // Цель (target). Куда "уходят" деньги
     }
 
-    public class DebitCardPreparePay(decimal amount, decimal newBalanceSource, ITarget target, int cardIdSource,  decimal currentBalanceSource, decimal currentCashbackSource, decimal cashbackAmount, decimal newCashback, CashBackStatus cashBackStatus) : BasePreparePay(amount, newBalanceSource, target)
+    public class DebitCardPreparePay : BasePreparePay
     {
-        public int CardIdSource { get; } = cardIdSource;
-        public decimal CurrentBalance { get; } = currentBalanceSource;
-        public decimal CurrentCashback { get; } = currentCashbackSource;
-        public decimal CashbackAmount { get; } = cashbackAmount;
-        public decimal NewCashback { get; } = newCashback;
-        public CashBackStatus CashBackStatus { get; } = cashBackStatus;
+        public int CardIdSource { get; init; }
+        public decimal CurrentBalance { get; init; }
+        public decimal CurrentBalanceCashback { get; init; }
+        public decimal CashbackAmount { get; init; } 
+        public decimal NewBalanceCashback { get; init; } 
+        public CashBackStatus CashbackStatus { get; init; } 
     }
 
-    public class PaymountAccountPreparePay(decimal amount, decimal newBalance, ITarget target) : BasePreparePay(amount, newBalance, target) { }
+    public class PaymountAccountPreparePay : BasePreparePay { }
     #endregion
 }
