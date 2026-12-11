@@ -43,7 +43,7 @@ namespace BankApplication
         //readonly static string connectionString = @"Data Source=C:\Users\Gleb24\Desktop\my_database\myDB.db";
         //--------------------------------------------------//
 
-        #region Оплата услуг с дебетовой карты на расчетный счет
+        #region Оплата с дебетовой карты на расчетный счет
         public async static Task<bool> PayDebitCardToPaymentAccountLegalType(DebitCardPreparePay debitPreview)
         {
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
@@ -107,7 +107,7 @@ namespace BankApplication
                 cmdCashback.Parameters.AddWithValue("IdCard", debitPreview.IdCard);
                 cmdCashback.Parameters.AddWithValue("currentBalanceCashback", debitPreview.CurrentBalanceCashback);
 
-                int cashbackRows = await cmdTarget.ExecuteNonQueryAsync();
+                int cashbackRows = await cmdCashback.ExecuteNonQueryAsync();
 
                 if (cashbackRows == 0) return false;
                 #endregion
@@ -123,7 +123,7 @@ namespace BankApplication
         }
         #endregion
 
-        #region Оплата с расчетного счета на расчетный счет
+        #region Оплата с расчетного счета (физ) на расчетный счет (юр)
         public async static Task<bool> PayPaymentToPaymentAccount(int idSource, decimal newBalanceSource, decimal currentBalanceSource,
                                                                   int idTarget, decimal newBalanceTarget, decimal currentBalanceTarget)
         {
@@ -186,9 +186,8 @@ namespace BankApplication
         #endregion
 
 
-        #region Пополнить баланс дебетовой карты с другой дебетовой карты (D - D)
-        public async static Task<bool> ReplenishBalanceDebitCardFromDebitCard(int idTarget, decimal newBalanceTarget, decimal currentBalanceTarget,
-                        decimal currentCashbackTarget, int idSource, decimal newBalanceSource, decimal currentBalanceSource, decimal currentCashbackSource)
+        #region Пополнить баланс дебетовой карты
+        public async static Task<bool> ReplenishBalanceDebitCard(DebitCardPrepareReplenish debitPreview)
         {
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
 
@@ -199,40 +198,38 @@ namespace BankApplication
 
             try
             {
-                #region Действие 1: Зачисляем на target-карту
+                #region Действие 1: Зачисляем на target
                 await using var cmdTarget = connection.CreateCommand();
 
                 cmdTarget.Transaction = transaction;
                 cmdTarget.CommandText = @"
-                    UPDATE DebitCard
+                    UPDATE PaymentAccountNaturalPerson
                     SET Balance = @newBalanceTarget
                     WHERE Id = @idTarget
                     AND Balance = @currentBalanceTarget
-                    AND CashBack = @currentCashbackTarget";
-                cmdTarget.Parameters.AddWithValue("newBalanceTarget", newBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("idTarget", idTarget);
-                cmdTarget.Parameters.AddWithValue("currentBalanceTarget", currentBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("currentCashbackTarget", currentCashbackTarget);
+                    AND Status = 1";
+                cmdTarget.Parameters.AddWithValue("newBalanceTarget", debitPreview.NewBalanceTarget);
+                cmdTarget.Parameters.AddWithValue("idTarget", debitPreview.IdTarget);
+                cmdTarget.Parameters.AddWithValue("currentBalanceTarget", debitPreview.CurrentBalanceTarget);
 
                 var readerTarget = await cmdTarget.ExecuteNonQueryAsync();
 
                 if (readerTarget == 0) return false;
                 #endregion
 
-                #region Действие 2: Списываем с source-карты
+                #region Действие 2: Списываем с source
                 await using var cmdSource = connection.CreateCommand();
 
                 cmdSource.Transaction = transaction;
                 cmdSource.CommandText = @"
-                    UPDATE DebitCard
+                    UPDATE PaymentAccountNaturalPerson
                     SET Balance = @newBalanceSource
                     WHERE Id = @idSource
                     AND Balance = @currentBalanceSource
-                    AND CashBack = @currentCashbackSource";
-                cmdSource.Parameters.AddWithValue("newBalanceSource", newBalanceSource);
-                cmdSource.Parameters.AddWithValue("idSource", idSource);
-                cmdSource.Parameters.AddWithValue("currentBalanceSource", currentBalanceSource);
-                cmdSource.Parameters.AddWithValue("currentCashbackSource", currentCashbackSource);
+                    AND Status = 1";
+                cmdSource.Parameters.AddWithValue("newBalanceSource", debitPreview.NewBalanceSource);
+                cmdSource.Parameters.AddWithValue("idSource", debitPreview.IdSource);
+                cmdSource.Parameters.AddWithValue("currentBalanceSource", debitPreview.CurrentBalanceSource);
 
                 var readerSource = await cmdSource.ExecuteNonQueryAsync();
 
@@ -247,67 +244,6 @@ namespace BankApplication
                 if (transaction != null) await transaction.RollbackAsync();
                 throw;
             }            
-        }
-        #endregion
-
-        #region Пополнить баланс дебетовой карты с счета (PaymentAccount - D)
-        public async static Task<bool> ReplenishBalanceDebitCardFromPaymentAccountCard(int idTarget, decimal newBalanceTarget, decimal currentBalanceTarget, decimal currentCashbackTarget, int idSource, decimal newBalanceSource)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var transaction = await connection.BeginTransactionAsync();     // Открываем транзакцию
-
-            try
-            {
-                #region Действие 1: Зачисляем на target-карту
-                await using var cmdTarget = connection.CreateCommand();
-
-                cmdTarget.Transaction = transaction;            // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
-                cmdTarget.CommandText = @"
-                    UPDATE DebitCard
-                    SET Balance = @newBalanceTarget
-                    WHERE Id = @idTarget
-                    AND Balance = @currentBalanceTarget
-                    AND CashBack = @currentCashbackTarget
-                    AND Status = 1";
-                cmdTarget.Parameters.AddWithValue("newBalanceTarget", newBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("idTarget", idTarget);
-                cmdTarget.Parameters.AddWithValue("currentBalanceTarget", currentBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("currentCashbackTarget", currentCashbackTarget);
-
-                var readerTarget = await cmdTarget.ExecuteNonQueryAsync();
-
-                if (readerTarget == 0) return false;
-                #endregion
-
-                #region Действие 2: Списываем с source-счета
-                await using var cmdSource = connection.CreateCommand();
-
-                cmdSource.Transaction = transaction;                // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
-                cmdSource.CommandText = @"
-                    UPDATE PaymentAccount
-                    SET Balance = @newBalanceSource
-                    WHERE Id = @idSource
-                    AND Status = 1";
-                cmdSource.Parameters.AddWithValue("newBalanceSource", newBalanceSource);
-                cmdSource.Parameters.AddWithValue("idSource", idSource);
-
-                var readerSource = await cmdSource.ExecuteNonQueryAsync();
-
-                if (readerSource == 0) return false;
-                #endregion
-
-                await transaction.CommitAsync();            // Если все хорошо: Сохраняем оба действия в БД разом
-                return true;
-            }
-            catch
-            {
-                if (transaction != null) await transaction.RollbackAsync();
-                throw;
-            }
         }
         #endregion
 
@@ -782,8 +718,8 @@ namespace BankApplication
         }
         #endregion
 
-        #region Перевод с дебетовой карты на расчетный счет (D - Payment)
-        public async static Task<bool> TransferDebitCardToPayment(int idCard, decimal newBalanceSource, decimal currentBalanceSource, decimal currentCashbackSource, int idPayment, decimal newBalanceTarget, decimal currentBalanceTarget)
+        #region Перевод с дебетовой карты
+        public async static Task<bool> TransferDebitCard(DebitCardPrepareTransfer debitPreview)
         {
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
 

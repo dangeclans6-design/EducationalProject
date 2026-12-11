@@ -118,7 +118,14 @@ namespace BankApplication
 
                 paymentAccountCard = value;
             }
-        }        
+        }
+
+        protected static PaymentAccountNaturalPerson ExtractNaturalAccount(object obj) => obj switch
+        {
+            PaymentAccountNaturalPerson account => account,
+            BankCard card => card.PaymentAccountCard,
+            _ => throw new ArgumentException("Операция поддерживается только для счетов и карт физических лиц.")
+        };
 
         public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
         public abstract Task Pay(BasePreparePay preview);
@@ -178,8 +185,7 @@ namespace BankApplication
         public override bool CanDeposit(decimal amount)
         {
             return base.CanDeposit(amount) && (Balance + amount <= LimitBalance);
-        }
-
+        }        
 
         #region Оплата
         private (decimal cashbackAmount, decimal newBalanceCashback, CashBackStatus cashbackStatus) CalculateCashback(decimal totalAmount, decimal rawCashback, decimal targetMinCashbackAmount)
@@ -202,7 +208,9 @@ namespace BankApplication
             if (!PossibleToWithdraw(amount) || !target.CanDeposit(amount))
                 throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
 
-            decimal newBalanceSource = Balance - amount;
+            decimal newBalanceSource = PaymentAccountCard.Balance - amount;
+            decimal newBalanceTarget = paymentAccount.Balance + amount;
+
             decimal rawCashback = amount * (paymentAccount.CashbackRate / 100);
 
             var (cashbackAmount, newBalanceCashback, cashbackStatus) = CalculateCashback(amount, rawCashback, paymentAccount.MinCashbackAmount);
@@ -212,12 +220,16 @@ namespace BankApplication
             {
                 TotalAmount = amount,
                 NewBalanceSource = newBalanceSource,
-                IdSource = Id,
-                CurrentBalanceSource = Balance,
+                IdSource = PaymentAccountCard.Id,
+                CurrentBalanceSource = PaymentAccountCard.Balance,
                 CurrentBalanceCashback = BalanceCashback,
                 CashbackAmount = cashbackAmount,
                 NewBalanceCashback = newBalanceCashback,
-                CashbackStatus = cashbackStatus
+                CashbackStatus = cashbackStatus,
+                NewBalanceTarget = newBalanceTarget,
+                CurrentBalanceTarget = paymentAccount.Balance,
+                IdTarget = paymentAccount.Id,
+                IdCard = Id
             };
             #endregion
 
@@ -259,7 +271,8 @@ namespace BankApplication
                 CashbackStatus = cashbackStatus,
                 NewBalanceTarget = newBalanceTarget,
                 CurrentBalanceTarget = paymentAccount.Balance,
-                IdTarget = paymentAccount.Id
+                IdTarget = paymentAccount.Id,
+                IdCard = Id
             };
             #endregion
 
@@ -280,103 +293,96 @@ namespace BankApplication
         }
         #endregion
 
-
         #region Пополнить баланс
-        #region Скрытое описание
-        /*
-        На данный момент здесь имеется ввиду пополнить со своеей другой карты \ расчетного счета (в дальнейшем, возможно добавится функция пополнения с чужой карты,
-        но необходимо подстверждение перевода от владельца в виде смс или др.)
-        */
-        #endregion
         public override BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source)
         {
-            bool canDeposit = CanDeposit(amount);                     // Возможно ли цель (target) пополнить
-            bool withdraw = source.PossibleToWithdraw(amount);        // Возможно ли с источника (source) списать деньги
+            if (!CanDeposit(amount) || !source.PossibleToWithdraw(amount))
+                throw new Exception($"Произошла непредвиденная ошибка!{Environment.NewLine}Пожалуйста, обновите страницу или повторите попытку позже.");
 
-            if (withdraw && canDeposit)
+            var sourceAccount = ExtractNaturalAccount(source);
+            if (sourceAccount.Id == PaymentAccountCard.Id)
+                throw new InvalidOperationException("Невозможно пополнить карту с её же расчетного счета.");
+
+            decimal newBalanceTarget = PaymentAccountCard.Balance + amount;
+            decimal newBalanceSource = sourceAccount.Balance - amount;
+
+            #region Объект возврата
+            var outDebitCardPrepareReplenishBalance = new DebitCardPrepareReplenish
             {
-                decimal newBalance = Balance + amount;
+                TotalAmount = amount,
+                IdTarget = PaymentAccountCard.Id,
+                CurrentBalanceTarget = Balance,
+                NewBalanceTarget = newBalanceTarget,
+                IdSource = sourceAccount.Id,
+                CurrentBalanceSource = sourceAccount.Balance,
+                NewBalanceSource = newBalanceSource,
+                SourceAccount = sourceAccount
+            };
+            #endregion
 
-                return new DebitCardPrepareReplenish(amount, newBalance, source);
-            }
-            else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
+            return outDebitCardPrepareReplenishBalance;
         }
         public async override Task ReplenishBalance(BasePrepareReplenish preview)
         {
-            #region Скрытое описание
-            /*
-            Здесь необходимо разделить логику транзакций по разным типам карт, потому что каждый тип карт находится в своей таблице в БД (DebitCard, CreditCard, PaymentAccount)
-            */
-            #endregion
-
             if (preview is not DebitCardPrepareReplenish debitPreview)
-                throw new ArgumentException("Неверный тип данных для пополнения дебетовой карты.");             // Защита, если вдруг будет передан неверный тип данных (на всякий случай)
+                throw new ArgumentException("Неверный тип данных для пополнения дебетовой карты.");
 
-            if (debitPreview.Source is DebitCard card)                                                          // Если источник пополнения - это дебетовая банковская карта
-            {
-                decimal newBalanceSource = card.Balance - debitPreview.Amount;                                  // Новый баланс карты-источника (source-карты)
+            bool IsDbUpdate = await DataBase.ReplenishBalanceDebitCard(debitPreview);
 
-                bool IsDbUpdate = await DataBase.ReplenishBalanceDebitCardFromDebitCard(Id, debitPreview.NewBalance, Balance, BalanceCashback, card.Id, newBalanceSource, card.Balance, card.BalanceCashback);
+            if (!IsDbUpdate)
+                throw new Exception($"Произошла непредвиденная ошибка!{Environment.NewLine}Пожалуйста, обновите страницу или повторите попытку позже.");
 
-                if (IsDbUpdate)
-                {
-                    Balance = debitPreview.NewBalance;
-                    card.Balance = newBalanceSource;
-                }
-                else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
-            }
-            if (debitPreview.Source is PaymentAccount paymentAccount)                                           // Если источник пополнения - это расчетный счет
-            {
-                decimal newBalanceSource = paymentAccount.Balance - debitPreview.Amount;                        // Новый баланс счета-источника (source-карты)
-
-                bool IsDbUpdate = await DataBase.ReplenishBalanceDebitCardFromPaymentAccountCard(Id, debitPreview.NewBalance, Balance, BalanceCashback, paymentAccount.Id, newBalanceSource);
-
-                if (IsDbUpdate)
-                {
-                    Balance = debitPreview.NewBalance;
-                    paymentAccount.Balance = newBalanceSource;
-                }
-                else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
-            }
+            PaymentAccountCard.SetBalance(debitPreview.NewBalanceTarget);
+            debitPreview.SourceAccount.SetBalance(debitPreview.NewBalanceSource);
         }
         #endregion
 
 
         #region Перевод денег
-
-        #region Скрытое описание
-        /*
-        На данный момент здесь имеется ввиду перевод между своими счетами \ картами
-        */
-        #endregion
         public override BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target)
         {
-            bool withdraw = PossibleToWithdraw(amount);
-            bool canDeposit = target.CanDeposit(amount);
+            if (!PossibleToWithdraw(amount) || !target.CanDeposit(amount))
+                throw new Exception($"Произошла непредвиденная ошибка!{Environment.NewLine}Пожалуйста, обновите страницу или повторите попытку позже.");
 
-            if (withdraw && canDeposit)
+            var targetAccount = ExtractNaturalAccount(target);
+            if (targetAccount.Id == PaymentAccountCard.Id)
+                throw new InvalidOperationException("Невозможно перевести с карты на саму себя.");
+
+            decimal newBalanceSource = PaymentAccountCard.Balance - amount;
+            decimal newBalanceTarget = targetAccount.Balance + amount;
+
+            #region Объект возврата
+            var outDebitCardPrepareTransfer = new DebitCardPrepareTransfer
             {
-                decimal newBalance = Balance - amount;
+                TotalAmount = amount,
+                IdSource = PaymentAccountCard.Id,
+                CurrentBalanceSource  = Balance,
+                NewBalanceSource = newBalanceSource,
+                IdTarget = targetAccount.Id,
+                CurrentBalanceTarget = targetAccount.Balance,
+                NewBalanceTarget = newBalanceTarget,
+                TargetAccount = targetAccount
+            };
+            #endregion
 
-                return new DebitCardPrepareTransfer(amount, newBalance, target);
-            }
-            else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
+            return outDebitCardPrepareTransfer;
         }
 
+        // ТУТ ЗАКОНЧИЛ
         public async override Task Transfer(BasePrepareTransfer preview)
         {
-            if (preview is not DebitCardPrepareTransfer)
+            if (preview is not DebitCardPrepareTransfer debitPreview)
                 throw new ArgumentException("Неверный тип данных для перевода с дебетовой карты");             // Защита, если вдруг будет передан неверный тип данных (на всякий случай)
 
             if (preview.Target is DebitCard debit)
             {
-                decimal newBalanceTarget = debit.Balance + preview.Amount;
+                decimal newBalanceTarget = debit.Balance + preview.TotalAmount;
 
-                bool IsDbUpdate = await DataBase.TransferDebitCardToDebitCard(Id, preview.NewBalance, Balance, BalanceCashback, debit.Id, newBalanceTarget, debit.Balance, debit.BalanceCashback);
+                bool IsDbUpdate = await DataBase.TransferDebitCardToDebitCard(Id, preview.NewBalanceSource, Balance, BalanceCashback, debit.Id, newBalanceTarget, debit.Balance, debit.BalanceCashback);
 
                 if (IsDbUpdate)
                 {
-                    Balance = preview.NewBalance;
+                    Balance = preview.NewBalanceSource;
                     debit.Balance = newBalanceTarget;
                 }
                 else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
@@ -384,13 +390,13 @@ namespace BankApplication
 
             if (preview.Target is PaymentAccount payment)
             {
-                decimal newBalanceTarget = payment.Balance + preview.Amount;
+                decimal newBalanceTarget = payment.Balance + preview.TotalAmount;
 
-                bool IsDbUpdate = await DataBase.TransferDebitCardToPayment(Id, preview.NewBalance, Balance, BalanceCashback, payment.Id, newBalanceTarget, payment.Balance);
+                bool IsDbUpdate = await DataBase.TransferDebitCardToPayment(Id, preview.NewBalanceSource, Balance, BalanceCashback, payment.Id, newBalanceTarget, payment.Balance);
 
                 if (IsDbUpdate)
                 {
-                    Balance = preview.NewBalance;
+                    Balance = preview.NewBalanceSource;
                     payment.Balance = newBalanceTarget;
                 }
                 else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
@@ -527,13 +533,13 @@ namespace BankApplication
 
             if (preview.Target is DebitCard debit)
             {
-                decimal newBalanceTarget = debit.Balance + preview.Amount;
+                decimal newBalanceTarget = debit.Balance + preview.TotalAmount;
 
-                bool IsDbUpdate = await DataBase.TransferPaymentToDebitCard(Id, preview.NewBalance, Balance, debit.Id, newBalanceTarget, debit.Balance, debit.BalanceCashback);
+                bool IsDbUpdate = await DataBase.TransferPaymentToDebitCard(Id, preview.NewBalanceSource, Balance, debit.Id, newBalanceTarget, debit.Balance, debit.BalanceCashback);
 
                 if (IsDbUpdate)
                 {
-                    Balance = preview.NewBalance;
+                    Balance = preview.NewBalanceSource;
                     debit.Balance = newBalanceTarget;
                 }
                 else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
@@ -541,13 +547,13 @@ namespace BankApplication
 
             if (preview.Target is PaymentAccount payment)
             {
-                decimal newBalanceTarget = payment.Balance + preview.Amount;
+                decimal newBalanceTarget = payment.Balance + preview.TotalAmount;
 
-                bool IsDbUpdate = await DataBase.TransferPaymentToPayment(Id, preview.NewBalance, Balance, payment.Id, newBalanceTarget, payment.Balance);
+                bool IsDbUpdate = await DataBase.TransferPaymentToPayment(Id, preview.NewBalanceSource, Balance, payment.Id, newBalanceTarget, payment.Balance);
 
                 if (IsDbUpdate)
                 {
-                    Balance = preview.NewBalance;
+                    Balance = preview.NewBalanceSource;
                     payment.Balance = newBalanceTarget;
                 }
                 else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");

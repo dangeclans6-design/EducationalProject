@@ -84,30 +84,46 @@ namespace BankApplication
 
 
     #region Классы-хранилища для методов перевода
-    public class BasePrepareTransfer(decimal amount, decimal newBalance, ITarget target)
+    public class BasePrepareTransfer
     {
-        public decimal Amount { get; } = amount;                     // Сумма перевода
-        public decimal NewBalance { get; } = newBalance;             // Заранее вычесленный новый баланс
-        public ITarget Target { get; } = target;                     // Цель (target). Куда "уходят" деньги
+        public decimal TotalAmount { get; init; }                    // Сумма перевода
+
+        public int IdSource { get; init; }
+        public decimal CurrentBalanceSource { get; init; }
+        public decimal NewBalanceSource { get; init; }             // Заранее вычесленный новый баланс
+
+        public int IdTarget { get; init; }
+        public decimal CurrentBalanceTarget { get; init; }
+        public decimal NewBalanceTarget { get; init; }             // Заранее вычесленный новый баланс
+
+        public PaymentAccountNaturalPerson TargetAccount { get; init; }                     // Счет получателя
     }
 
-    public class DebitCardPrepareTransfer(decimal amount, decimal newBalance, ITarget target) : BasePrepareTransfer(amount, newBalance, target) { }
+    public class DebitCardPrepareTransfer : BasePrepareTransfer { }
 
-    public class PaymountAccountPrepareTransfer(decimal amount, decimal newBalance, ITarget target) : BasePrepareTransfer(amount, newBalance, target) { }
+    public class PaymountAccountPrepareTransfer : BasePrepareTransfer { }
 
     #endregion
 
     #region Классы-хранилища для методов пополнения
-    public abstract class BasePrepareReplenish(decimal amount, decimal newBalance, ISource source)
+    public abstract class BasePrepareReplenish
     {
-        public decimal Amount { get; } = amount;                                // Сумма пополнения
-        public decimal NewBalance { get; } = newBalance;                        // Заранее вычесленный новый баланс
-        public ISource Source { get; } = source;                                // Источник (source). Откуда "берутся" деньги
+        public decimal TotalAmount { get; init; }
+
+        public int IdTarget { get; init; }
+        public decimal CurrentBalanceTarget { get; init; }
+        public decimal NewBalanceTarget { get; init; }        
+
+        public int IdSource { get; init; }
+        public decimal CurrentBalanceSource { get; init; }
+        public decimal NewBalanceSource { get; init; }        
+
+        public PaymentAccountNaturalPerson SourceAccount { get; init; }
     }
 
-    public class DebitCardPrepareReplenish(decimal amount, decimal newBalance, ISource source) : BasePrepareReplenish(amount, newBalance, source) { }
+    public class DebitCardPrepareReplenish : BasePrepareReplenish { }
 
-    public class PaymountAccountPrepareReplenish(decimal amount, decimal newBalance, ISource source) : BasePrepareReplenish(amount, newBalance, source) { }
+    public class PaymentAccountPrepareReplenish : BasePrepareReplenish { }
     #endregion
 
     #region Классы-хранилища для методов оплаты
