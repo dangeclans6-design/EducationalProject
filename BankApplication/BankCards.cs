@@ -22,22 +22,34 @@ namespace BankApplication
     public interface ISource : IName
     {
         bool PossibleToWithdraw(decimal amount);                              // Проверка для source-объекта
-        BasePreparePay PreparePay(decimal amount, ITarget target);            // Проверка перед оплатой
-        Task Pay(BasePreparePay preview);                                     // Оплата
     }
     #endregion
 
     #region ITarget
     public interface ITarget : IName
     {
-        bool CanDeposit(decimal amount);                                                   // Проверка для target-объекта
+        bool CanDeposit(decimal amount);                                                   // Проверка для target-объекта       
+    }
+    #endregion
+
+    #region IPay
+    public interface IReplenishBalance : ITarget
+    {
         BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);      // Проверка перед пополнением баланса
         Task ReplenishBalance(BasePrepareReplenish preview);                               // Пополнить баланс карты
     }
     #endregion
 
-    #region ITransferable
-    public interface ITransferable : ISource
+    #region IPay
+    public interface IPay : ISource
+    {
+        BasePreparePay PreparePay(decimal amount, ITarget target);            // Проверка перед оплатой
+        Task Pay(BasePreparePay preview);                                     // Оплата
+    }
+    #endregion
+
+    #region ITransfer
+    public interface ITransfer : ISource
     {
         BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);          // Проверка перед перевовдом
         Task Transfer(BasePrepareTransfer preview);                                   // Перевести
@@ -47,7 +59,7 @@ namespace BankApplication
     #region ICashback
     public interface ICashbackTarget
     {
-        double CashbackRate { get; }                                  // Общий кешбек объекта на всю сумму оплаты (онлайн магазина, продуктового магазина и т.д.)
+        decimal CashbackRate { get; }                                  // Общий кешбек объекта на всю сумму оплаты (онлайн магазина, продуктового магазина и т.д.)
         decimal MinCashbackAmount { get; }                            // Минимальная сумма оплаты для начисления кешбека
     }
     #endregion
@@ -63,7 +75,7 @@ namespace BankApplication
     #endregion
 
     #region BankCard
-    public abstract class BankCard : ITransferable, ITarget
+    public abstract class BankCard : ITransfer, ITarget
     {
         private PaymentAccountNaturalPerson paymentAccountCard;
         private string cardNumber;
@@ -129,7 +141,7 @@ namespace BankApplication
     #endregion
 
     #region Debit Card
-    public class DebitCard : BankCard, ICashbackCard
+    public class DebitCard : BankCard, IReplenishBalance, IPay, ICashbackCard
     {
         private decimal balanceCashback;
         private decimal minCashbackAmount;
@@ -191,18 +203,17 @@ namespace BankApplication
                 throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
 
             decimal newBalanceSource = Balance - amount;
-            decimal rawCashback = amount * (decimal)(paymentAccount.CashbackRate / 100);
+            decimal rawCashback = amount * (paymentAccount.CashbackRate / 100);
 
             var (cashbackAmount, newBalanceCashback, cashbackStatus) = CalculateCashback(amount, rawCashback, paymentAccount.MinCashbackAmount);
 
             #region Объект возврата
             var outDebitCardPreparePay = new DebitCardPreparePay
             {
-                Amount = amount,
+                TotalAmount = amount,
                 NewBalanceSource = newBalanceSource,
-                Target = target,
-                CardIdSource = Id,
-                CurrentBalance = Balance,
+                IdSource = Id,
+                CurrentBalanceSource = Balance,
                 CurrentBalanceCashback = BalanceCashback,
                 CashbackAmount = cashbackAmount,
                 NewBalanceCashback = newBalanceCashback,
@@ -225,10 +236,12 @@ namespace BankApplication
                 throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
 
             decimal newBalanceSource = Balance - totalAmount;
+            decimal newBalanceTarget = paymentAccount.Balance + totalAmount;
+
             decimal rawCashback = items.Sum(elem =>
             {
-                double selectCashbackRate = Math.Max(paymentAccount.CashbackRate, elem.CashbackRate);
-                return elem.TotalPrice * (decimal)(selectCashbackRate / 100);
+                decimal selectCashbackRate = Math.Max(paymentAccount.CashbackRate, elem.CashbackRate);
+                return elem.TotalPrice * (selectCashbackRate / 100);
             });
 
             var (cashbackAmount, newBalanceCashback, cashbackStatus) = CalculateCashback(totalAmount, rawCashback, paymentAccount.MinCashbackAmount);
@@ -236,15 +249,17 @@ namespace BankApplication
             #region Объект возврата
             var outDebitCardPreparePay = new DebitCardPreparePay
             {
-                Amount = totalAmount,
+                TotalAmount = totalAmount,
                 NewBalanceSource = newBalanceSource,
-                Target = target,
-                CardIdSource = Id,
-                CurrentBalance = Balance,
+                IdSource = PaymentAccountCard.Id,
+                CurrentBalanceSource = PaymentAccountCard.Balance,
                 CurrentBalanceCashback = BalanceCashback,
                 CashbackAmount = cashbackAmount,
                 NewBalanceCashback = newBalanceCashback,
-                CashbackStatus = cashbackStatus
+                CashbackStatus = cashbackStatus,
+                NewBalanceTarget = newBalanceTarget,
+                CurrentBalanceTarget = paymentAccount.Balance,
+                IdTarget = paymentAccount.Id
             };
             #endregion
 
@@ -255,21 +270,13 @@ namespace BankApplication
         {
             if (preview is not DebitCardPreparePay debitPreview) throw new ArgumentException("Неверный тип данных для оплаты дебетовой картой.");
 
-            if (debitPreview.Target is PaymentAccount payment)
-            {
-                decimal newBalanceTarget = payment.Balance + debitPreview.Amount;                
+            bool IsDbUpdate = await DataBase.PayDebitCardToPaymentAccountLegalType(debitPreview);
 
-                bool IsDbUpdate = await DataBase.PayDebitCardToPaymentAccount(debitPreview, payment.Id, payment.Balance, newBalanceTarget);
+            if (!IsDbUpdate)
+                throw new Exception($"Произошла непредвиденная ошибка!{Environment.NewLine}Пожалуйста, обновите страницу или повторите попытку позже.");
 
-                if (!IsDbUpdate)
-                    throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
-
-                BalanceCashback = debitPreview.NewBalanceCashback;
-                Balance = debitPreview.NewBalanceSource;
-            }
-            /*
-            Тут иного развития события не может быть (else), так как оплата может происходить только на счет
-            */
+            BalanceCashback = debitPreview.NewBalanceCashback;
+            PaymentAccountCard.SetBalance(debitPreview.NewBalanceSource);
         }
         #endregion
 
@@ -398,11 +405,10 @@ namespace BankApplication
 
 
     #region PaymentAccount (Расчетный счет)
-    public abstract class PaymentAccount : ITarget, ITransferable
+    public abstract class PaymentAccount : ITarget, ITransfer
     {
         private string accountNumber;                                                   // Номер расчетного счета (20 цифр)
         private decimal frozenBalance;                                                   // Заблокированный (замороженный) баланс
-        private decimal balance;                                                         // Текущий доступный остаток реальных денег на счете
         private string corAccount;                                                       // Корреспондентский счет банка (20 цифр)
         private string bic;                                                              // БИК (Банковский идентификационный код) банка, в котором открыт этот счет (9 цифр)
 
@@ -446,16 +452,7 @@ namespace BankApplication
                 corAccount = value;
             }
         }
-        public decimal Balance
-        {
-            get => balance;
-            private set
-            {
-                if (value < 0) throw new Exception($"Свойтсво {nameof(Balance)} должно быть неотрицательным.");
-
-                balance = value;
-            }
-        }              
+        public decimal Balance { get; private set; }                                    // Текущий доступный остаток реальных денег на счете
         public decimal FrozenBalance
         {
             get => frozenBalance;
@@ -477,6 +474,18 @@ namespace BankApplication
         public virtual bool PossibleToWithdraw(decimal amount)
         {
             return amount > 0 && Status == AccountStatus.Active && Balance >= amount;
+        }
+
+        // Изменение баланса
+        public virtual void SetBalance(decimal amount)
+        {
+            if (amount < 0)
+                throw new Exception("Баланс счета не может быть отрицательным!");
+
+            if (Status != AccountStatus.Active)
+                throw new Exception("Баланс счета невозможно изменить (счет не активен).");
+
+            Balance = amount;
         }
 
         public abstract BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);
@@ -567,7 +576,7 @@ namespace BankApplication
             {
                 if (paymountPreview.Target is PaymentAccount target)
                 {
-                    decimal newBalanceTarget = target.Balance + paymountPreview.Amount;
+                    decimal newBalanceTarget = target.Balance + paymountPreview.TotalAmount;
 
                     bool IsDbUpdate = await DataBase.PayPaymentToPaymentAccount(Id, paymountPreview.NewBalanceSource, Balance, target.Id, newBalanceTarget, target.Balance);
 
@@ -599,10 +608,10 @@ namespace BankApplication
     #region PaymentAccountLegalType (Расчетный счет для юр. лиц)
     public class PaymentAccountLegalType : PaymentAccount, ICashbackTarget
     {
-        internal double cashbackRate;
+        internal decimal cashbackRate;
         internal decimal minCashbackAmount;
 
-        public double CashbackRate
+        public decimal CashbackRate
         {
             get => cashbackRate;
             private set
@@ -686,7 +695,7 @@ namespace BankApplication
         public string ProductName { get; init; }                     // Наименование товара
         public decimal Price { get; init; }                          // Цена за единицу товара
         public int Quantity { get; init; }                           // Количество
-        public double CashbackRate { get; init; }                    // Индивидуальный кешбек
+        public decimal CashbackRate { get; init; }                    // Индивидуальный кешбек
         public decimal TotalPrice => Price * Quantity;
     }
     #endregion

@@ -96,7 +96,7 @@ namespace BankApplication
             UpdateList();
         }
 
-        private void OpenTransferhWindow(ITransferable currentSource)
+        private void OpenTransferhWindow(ITransfer currentSource)
         {
             TransferWindow wr = new(currentSource);
             wr.ShowDialog();

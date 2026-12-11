@@ -141,7 +141,7 @@ namespace BankApplication
         #region Делегаты
         public event Action<ITarget> OnReplenishButton;
         public event Action<ISource> OnPayButton;
-        public event Action<ITransferable> OnTransferButton;
+        public event Action<ITransfer> OnTransferButton;
         public event Action<ISource> OnRequisitesButton;
         #endregion
 

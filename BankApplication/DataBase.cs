@@ -43,8 +43,8 @@ namespace BankApplication
         //readonly static string connectionString = @"Data Source=C:\Users\Gleb24\Desktop\my_database\myDB.db";
         //--------------------------------------------------//
 
-        #region Оплата услуг с дебетовой карты на расчетный счет (кешбек есть / нет)
-        public async static Task<bool> PayDebitCardToPaymentAccount(DebitCardPreparePay debitPreview, int paymentId, decimal currentBalanceTarget, decimal newBalanceTarget)
+        #region Оплата услуг с дебетовой карты на расчетный счет
+        public async static Task<bool> PayDebitCardToPaymentAccountLegalType(DebitCardPreparePay debitPreview)
         {
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
 
@@ -60,18 +60,14 @@ namespace BankApplication
 
                 cmdSource.Transaction = transaction;         // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО ДОЛЖНА БЫТЬ
                 cmdSource.CommandText = @"
-                    UPDATE DebitCard
-                    SET Balance = @newBalanceSource, Cashback = @newCashbackSource
-                    WHERE Id = @id
+                    UPDATE PaymentAccountNaturalPerson
+                    SET Balance = @newBalanceSource
+                    WHERE Id = @idSource
                     AND Balance = @currentBalanceSource
-                    AND Status = 1
-                    AND Reason IS NULL
-                    AND CashBack = @currentCashbackSource";
+                    AND Status = 1";
                 cmdSource.Parameters.AddWithValue("newBalanceSource", debitPreview.NewBalanceSource);
-                cmdSource.Parameters.AddWithValue("newCashbackSource", debitPreview.NewBalanceCashback);
-                cmdSource.Parameters.AddWithValue("id", debitPreview.CardIdSource);
-                cmdSource.Parameters.AddWithValue("currentBalanceSource", debitPreview.CurrentBalance); ;
-                cmdSource.Parameters.AddWithValue("currentCashbackSource", debitPreview.CurrentBalanceCashback);
+                cmdSource.Parameters.AddWithValue("idSource", debitPreview.IdSource);
+                cmdSource.Parameters.AddWithValue("currentBalanceSource", debitPreview.CurrentBalanceSource);
 
                 int sourceRows = await cmdSource.ExecuteNonQueryAsync();
 
@@ -83,21 +79,40 @@ namespace BankApplication
 
                 cmdTarget.Transaction = transaction;         // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО ДОЛЖНА БЫТЬ
                 cmdTarget.CommandText = @"
-                    UPDATE PaymentAccount
+                    UPDATE PaymentAccountLegalPerson
                     SET Balance = @newBalanceTarget
-                    WHERE Id = @idPayment
+                    WHERE Id = @IdTarget
                     AND Balance = @currentBalanceTarget
                     AND Status = 1";
-                cmdTarget.Parameters.AddWithValue("newBalanceTarget", newBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("idPayment", paymentId);
-                cmdTarget.Parameters.AddWithValue("currentBalanceTarget", currentBalanceTarget);
+                cmdTarget.Parameters.AddWithValue("newBalanceTarget", debitPreview.NewBalanceTarget);
+                cmdTarget.Parameters.AddWithValue("IdTarget", debitPreview.IdTarget);
+                cmdTarget.Parameters.AddWithValue("currentBalanceTarget", debitPreview.CurrentBalanceTarget);
 
                 int targetRows = await cmdTarget.ExecuteNonQueryAsync();
 
                 if (targetRows == 0) return false;
                 #endregion
 
-                await transaction.CommitAsync();            // Если все хорошо: Сохраняем оба действия в БД разом
+                #region Действие 3: Cashback
+                await using var cmdCashback = connection.CreateCommand();
+
+                cmdCashback.Transaction = transaction;         // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО ДОЛЖНА БЫТЬ
+                cmdCashback.CommandText = @"
+                    UPDATE DebitCard
+                    SET BalanceCashback = @newBalanceCashback
+                    WHERE Id = @IdCard
+                    AND BalanceCashback = @currentBalanceCashback
+                    AND Status = 1";
+                cmdCashback.Parameters.AddWithValue("newBalanceCashback", debitPreview.NewBalanceCashback);
+                cmdCashback.Parameters.AddWithValue("IdCard", debitPreview.IdCard);
+                cmdCashback.Parameters.AddWithValue("currentBalanceCashback", debitPreview.CurrentBalanceCashback);
+
+                int cashbackRows = await cmdTarget.ExecuteNonQueryAsync();
+
+                if (cashbackRows == 0) return false;
+                #endregion
+
+                await transaction.CommitAsync();            // Фиксируем оба действия в БД
                 return true;
             }
             catch

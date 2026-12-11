@@ -11,14 +11,14 @@ namespace BankApplication
 {
     public partial class TransferWindow : MetroForm
     {
-        private readonly ITransferable CurrentSource;               // Источник
+        private readonly ITransfer CurrentSource;               // Источник
         private readonly Client CurrentClient;                      // Клиент
         private ITarget Target;                                     // Цель перевода
         private decimal AmountTransfer;                             // Сумма перевода
         private bool IsTransferAmount = false;                      // Доуступность перевода
 
 
-        public TransferWindow(ITransferable currentSource)
+        public TransferWindow(ITransfer currentSource)
         {
             InitializeComponent();
             DoubleBuffered = true;

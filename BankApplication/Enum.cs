@@ -113,19 +113,25 @@ namespace BankApplication
     #region Классы-хранилища для методов оплаты
     public abstract class BasePreparePay
     {
-        public decimal Amount { get; init; }                                       // Сумма оплаты
+        public decimal TotalAmount { get; init; }                                       // Сумма оплаты
+
+        public int IdSource { get; init; }
+        public decimal CurrentBalanceSource { get; init; }
         public decimal NewBalanceSource { get; init; }                    // Заранее вычесленный новый баланс
-        public ITarget Target { get; init; }                                        // Цель (target). Куда "уходят" деньги
+
+        public int IdTarget { get; init; }
+        public decimal CurrentBalanceTarget { get; init; }
+        public decimal NewBalanceTarget { get; init; }
     }
 
     public class DebitCardPreparePay : BasePreparePay
-    {
-        public int CardIdSource { get; init; }
-        public decimal CurrentBalance { get; init; }
+    {                       
+        public int IdCard { get; init; }
         public decimal CurrentBalanceCashback { get; init; }
-        public decimal CashbackAmount { get; init; } 
-        public decimal NewBalanceCashback { get; init; } 
-        public CashBackStatus CashbackStatus { get; init; } 
+        public decimal NewBalanceCashback { get; init; }
+
+        public decimal CashbackAmount { get; init; }
+        public CashBackStatus CashbackStatus { get; init; }
     }
 
     public class PaymountAccountPreparePay : BasePreparePay { }
