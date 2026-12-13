@@ -20,7 +20,7 @@ namespace BankApplication
             DoubleBuffered = true;
         }
         //--------------------[Кнопка "Войти"]---------------------//
-        private async void GoAuthClick(object sender, EventArgs e)
+        private async void GoAuth_Click(object sender, EventArgs e)
         {
             string login = login_auth.Text.Trim();              // Введенный пользователем логин
             string password = password_auth.Text.Trim();        // Введенный пользователем пароль
@@ -28,6 +28,18 @@ namespace BankApplication
             try
             {
                 var clientData = await DataBase.CheckPasswordAndOutDataClient(login);
+
+                if (clientData.Login == null)
+                {
+                    MessageBox.Show($"Вы ввели неверный логин.", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                var findCardsClient = await DataBase.FindCardsClient(clientData.Id);
+
+
+
+
 
                 if (clientData.Login != null)                   // Если нашел пользователя с Login == login
                 {

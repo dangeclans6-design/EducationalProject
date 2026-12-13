@@ -164,7 +164,7 @@
             go_auth.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
             go_auth.Timer_Effect_1 = 5;
             go_auth.Timer_RGB = 300;
-            go_auth.Click += GoAuthClick;
+            go_auth.Click += GoAuth_Click;
             // 
             // bigLabel3
             // 

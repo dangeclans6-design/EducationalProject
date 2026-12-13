@@ -12,37 +12,79 @@ namespace BankApplication
 {
     public class Client
     {
-        public int Id { get; set; }
-        public ClientType ClientType { get; private set; }
-        public string Login { get; private set; }
-        public string Password { get; private set; }
-        public string Name1 { get; private set; }
-        public string Name2 { get; private set; }
-        public string Name3 { get; private set; }
-        public string DateBirth { get; private set; }
-        public string NumberPhone { get; private set; }
-        public string Mail { get; private set; }
+        public int Id { get; internal set; }
+        public ClientType ClientType { get; internal set; }
+        public string Login { get; internal set; }
+        public string Password { get; internal set; }
+        public string Name1 { get; internal set; }
+        public string Name2 { get; internal set; }
+        public string Name3 { get; internal set; }
+        public string DateBirth { get; internal set; }
+        public string NumberPhone { get; internal set; }
+        public string Mail { get; internal set; }
         public DateTime CreateAt { get; }
 
-        public List<BankCard> Cards { get; private set; }
-        public List<PaymentAccount> PaymentAccounts { get; set; }
+        public List<BankCard> Cards { get; internal set; }
+        public List<PaymentAccount> PaymentAccounts { get; internal set; }
 
         public async Task<StructChangeDataClient> PrepareChangeDataClient(string newData, EnumChangeDataClient type)
         {
             if (type == EnumChangeDataClient.Login)
             {
                 await TryReg.TryLoginReg(newData);
-                return new StructChangeDataClient(Id, Login, newData, Password, Password, Mail, Mail);
+
+                #region Объект возврата
+                var outStruct = new StructChangeDataClient
+                {
+                    IdClient = Id,
+                    CurrentLogin = Login,
+                    NewLogin = newData,
+                    CurrentPassword = Password,
+                    NewPassword = Password,
+                    CurrentMail = Mail,
+                    NewMail = Mail
+                };
+                #endregion
+
+                return outStruct;
             }
             else if (type == EnumChangeDataClient.Password)
             {
                 TryReg.TryPasswordReg(newData);
-                return new StructChangeDataClient(Id, Login, Login, Password, newData, Mail, Mail);
+
+                #region Объект возврата
+                var outStruct = new StructChangeDataClient
+                {
+                    IdClient = Id,
+                    CurrentLogin = Login,
+                    NewLogin = Login,
+                    CurrentPassword = Password,
+                    NewPassword = newData,
+                    CurrentMail = Mail,
+                    NewMail = Mail
+                };
+                #endregion
+
+                return outStruct;
             }
             else
             {
                 await TryReg.TryMailReg(newData);
-                return new StructChangeDataClient(Id, Login, Login, Password, Password, Mail, newData);
+
+                #region Объект возврата
+                var outStruct = new StructChangeDataClient
+                {
+                    IdClient = Id,
+                    CurrentLogin = Login,
+                    NewLogin = Login,
+                    CurrentPassword = Password,
+                    NewPassword = Password,
+                    CurrentMail = Mail,
+                    NewMail = newData
+                };
+                #endregion
+
+                return outStruct;
             }
         }
         public async Task ChangeDataClient(StructChangeDataClient preview)

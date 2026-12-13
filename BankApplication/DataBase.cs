@@ -370,8 +370,6 @@ namespace BankApplication
         #endregion
 
 
-
-
         #region Поиск карт и счетов клиента по ID клиента
         public struct StructCheckCardsPaymentClient(List<BankCard> cards, List<PaymentAccount> paymentAccounts)
         {
@@ -467,6 +465,162 @@ namespace BankApplication
         }
         #endregion
 
+
+        #region Проверка пароля (Авторизация)
+        public struct StructCheckPassword
+        {
+            public int Id;
+            public int ClientType;
+            public string Login;
+            public string Password;
+            public string Name1;
+            public string Name2;
+            public string Name3;
+            public string DateBirth;
+            public string NumberPhone;
+            public string Mail;
+            public DateTime CreateAt;
+        }
+        public async static Task<StructCheckPassword> CheckPasswordAndOutDataClient(string login)
+        {
+            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
+
+            await using var connection = new MySqlConnection(builder.ConnectionString);
+            await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = @"
+                    SELECT Id, ClientType, Password, Name1, Name2, Name3, DateBirth, NumberPhone, Mail, CreateAt
+                    FROM Client
+                    WHERE Login = @login";
+            command.Parameters.AddWithValue("login", login);
+
+            await using var reader = await command.ExecuteReaderAsync();
+
+            if (await reader.ReadAsync())
+            {
+                int id = reader.GetInt32(0);
+                int clientType = reader.GetInt32(1);
+                string password = reader.GetString(2);
+                string name1 = reader.GetString(3);
+                string name2 = reader.GetString(4);
+                string name3 = reader.IsDBNull(5) ? "" : reader.GetString(5);
+                string datebirth = reader.GetString(6);
+                string numberPhone = reader.GetString(7);
+                string mail = reader.GetString(8);
+                DateTime createAt = reader.GetDateTime(9);
+
+                #region Объект возврата
+                var outStruct = new StructCheckPassword
+                {
+                    Id = id,
+                    ClientType = clientType,
+                    Login = login,
+                    Password = password,
+                    Name1 = name1,
+                    Name2 = name2,
+                    Name3 = name3,
+                    DateBirth = datebirth,
+                    NumberPhone = numberPhone,
+                    Mail = mail,
+                    CreateAt = createAt
+                };
+                #endregion
+
+                return outStruct;
+            }
+            else return new StructCheckPassword();
+        }
+        #endregion
+
+        #region Проверка почты (Регистрация)
+        public async static Task<bool> CheckMailForReg(string mail)
+        {
+            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
+
+            await using var connection = new MySqlConnection(builder.ConnectionString);
+            await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = @"
+                    SELECT COUNT(*)
+                    FROM Client
+                    WHERE Mail = @mail";
+            command.Parameters.AddWithValue("mail", mail);
+
+            var result = await command.ExecuteScalarAsync();
+            int count = Convert.ToInt32(result);
+
+            return count > 0;
+        }
+        #endregion
+
+        #region Проверка логина (Регистрация)
+        public async static Task<bool> CheckLoginForReg(string login)
+        {
+            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
+
+            await using var connection = new MySqlConnection(builder.ConnectionString);
+            await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = @"
+                    SELECT COUNT(*)
+                    FROM Client 
+                    WHERE Login = @login";
+            command.Parameters.AddWithValue("login", login);
+
+            var result = await command.ExecuteScalarAsync();
+            int count = Convert.ToInt32(result);
+
+            return count > 0;
+        }
+        #endregion
+
+
+        #region Изменить данные клиента
+        public async static Task<bool> ChangeDataClient(StructChangeDataClient preview)
+        {
+            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
+
+            await using var connection = new MySqlConnection(builder.ConnectionString);
+            await connection.OpenAsync();
+
+            try
+            {
+                await using var cmdUpdate = connection.CreateCommand();
+                cmdUpdate.CommandText = @"
+                    UPDATE Client
+                    SET Login = @newLogin, Password = @newPassword, Mail = @newMail
+                    WHERE Id = @idClient
+                    AND Login = @currentLogin          
+                    AND Password = @currentPassword
+                    AND Mail = @currentMail";
+                cmdUpdate.Parameters.AddWithValue("newLogin", preview.NewLogin);
+                cmdUpdate.Parameters.AddWithValue("newPassword", preview.NewPassword);
+                cmdUpdate.Parameters.AddWithValue("newMail", preview.NewMail);
+                cmdUpdate.Parameters.AddWithValue("idClient", preview.IdClient);
+                cmdUpdate.Parameters.AddWithValue("currentLogin", preview.CurrentLogin);
+                cmdUpdate.Parameters.AddWithValue("currentPassword", preview.CurrentPassword);
+                cmdUpdate.Parameters.AddWithValue("currentMail", preview.CurrentMail);
+
+                int updateRows = await cmdUpdate.ExecuteNonQueryAsync();
+
+                if (updateRows == 0) return false;
+               
+                return true;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+        #endregion
+
+
+
+        
+
         #region Поиск услуг для оплаты и их реквизитов
         public async static Task<List<IPayCatalog>> FindPayCatCatPayment()
         {
@@ -543,117 +697,6 @@ namespace BankApplication
         }
         #endregion
 
-        #region Поиск лицевого счета для оплаты
-        // Используем современный синтаксис кортежа с именованными полями и знаком "?" (может вернуть null)
-        public async static Task<(int Id, string Adress, decimal DebtAmount)?> FindPersonalAccount(int paymentAccountId, string personalAccount)
-        {
-
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            #region Действие 1: Поиск лицевого счета для оплаты
-            await using var cmdSelect = connection.CreateCommand();
-
-            cmdSelect.CommandText = @"
-                    SELECT Id, Adress, DebtAmount
-                    FROM UtilityBills
-                    WHERE PaymentAccountId = @paymentAccountId
-                    AND PersonalAccount = @personalAccount";
-            cmdSelect.Parameters.AddWithValue("paymentAccountId", paymentAccountId);
-            cmdSelect.Parameters.AddWithValue("personalAccount", personalAccount);
-
-            await using (var reader = await cmdSelect.ExecuteReaderAsync())
-            {
-                if (await reader.ReadAsync())
-                {
-                    int id = reader.GetInt32(0);
-                    string adress = reader.GetString(1);
-                    decimal debtAmount = reader.GetDecimal(2);
-
-                    return (id, adress, debtAmount);
-                }
-            }
-            #endregion
-
-            return null;
-        }
-        #endregion
-
-
-        #region Проверка пароля (Авторизация)
-        public readonly struct StructCheckPassword(int id, int clientType, string login, string password, string name1, string name2, string name3, string dateBirth, string numberPhone, string mail, DateTime createAt)
-        {
-            public readonly int Id = id;
-            public readonly int ClientType = clientType;
-            public readonly string Login = login;
-            public readonly string Password = password;
-            public readonly string Name1 = name1;
-            public readonly string Name2 = name2;
-            public readonly string Name3 = name3;
-            public readonly string DateBirth = dateBirth;
-            public readonly string NumberPhone = numberPhone;
-            public readonly string Mail = mail;
-            public readonly DateTime CreateAt = createAt;
-        }
-        public async static Task<StructCheckPassword> CheckPasswordAndOutDataClient(string login)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var command = connection.CreateCommand();
-            command.CommandText = @"
-                    SELECT Id, ClientType, Password, Name1, Name2, Name3, DateBirth, NumberPhone, Mail, CreateAt
-                    FROM Client
-                    WHERE Login = @login";
-            command.Parameters.AddWithValue("login", login);
-
-            await using var reader = await command.ExecuteReaderAsync();
-
-            if (await reader.ReadAsync())
-            {
-                int id = reader.GetInt32(0);
-                int clientType = reader.GetInt32(1);
-                string password = reader.GetString(2);
-                string name1 = reader.GetString(3);
-                string name2 = reader.GetString(4);
-                string name3 = reader.IsDBNull(5) ? "" : reader.GetString(5);
-                string datebirth = reader.GetString(6);
-                string numberPhone = reader.GetString(7);
-                string mail = reader.GetString(8);
-                DateTime createAt = reader.GetDateTime(9);
-
-                return new StructCheckPassword(id, clientType, login, password, name1, name2, name3, datebirth, numberPhone, mail, createAt);
-            }
-            else return new StructCheckPassword();
-        }
-        #endregion
-
-        #region Проверка логина (Регистрация)
-        public async static Task<bool> CheckLoginForReg(string login)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var command = connection.CreateCommand();
-            command.CommandText = @"
-                    SELECT COUNT(*)
-                    FROM Client 
-                    WHERE Login = @login";
-            command.Parameters.AddWithValue("login", login);
-
-            var result = await command.ExecuteScalarAsync();
-            int count = Convert.ToInt32(result);
-
-            return count > 0;
-        }
-        #endregion
-
 
         #region Добавление клиента в БД без фамилии (Регистрация)
         public async static Task<bool> AddClientNoPatronymic(string login, string password, string name1, string name2, string datebirth, string numberPhone, string mail)
@@ -708,122 +751,9 @@ namespace BankApplication
         }
         #endregion
         
-
         
 
-
-        #region Изменить данные клиента
-        public async static Task<bool> ChangeDataClient(StructChangeDataClient preview)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            try
-            {
-                await using var cmdUpdate = connection.CreateCommand();
-                cmdUpdate.CommandText = @"
-                    UPDATE Client
-                    SET Login = @newLogin, Password = @newPassword, Mail = @newMail
-                    WHERE Id = @idClient
-                    AND Login = @currentLogin          
-                    AND Password = @currentPassword
-                    AND Mail = @currentMail";
-                cmdUpdate.Parameters.AddWithValue("newLogin", preview.NewLogin);
-                cmdUpdate.Parameters.AddWithValue("newPassword", preview.NewPassword);
-                cmdUpdate.Parameters.AddWithValue("newMail", preview.NewMail);
-                cmdUpdate.Parameters.AddWithValue("idClient", preview.IdClient);
-                cmdUpdate.Parameters.AddWithValue("currentLogin", preview.CurrentLogin);
-                cmdUpdate.Parameters.AddWithValue("currentPassword", preview.CurrentPassword);
-                cmdUpdate.Parameters.AddWithValue("currentMail", preview.CurrentMail);
-
-                int updateRows = await cmdUpdate.ExecuteNonQueryAsync();
-
-                if (updateRows == 0) return false;
-               
-                return true;
-            }
-            catch
-            {
-                throw;
-            }
-        }
-        #endregion
-
-
-
-
-
-
-
-
-        #region Аторизация/Регистрация
-
-        //-------------------[Добавление лога в БД]-------------------//
-        public async static Task AddLogs(int clientId, string level, string messege, string source)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var command = connection.CreateCommand();
-            command.CommandText = @"
-                    INSERT INTO Logs (ClientId, Level, Messege, Source)
-                    VALUES (@clientId, @level, @messege, @source)";
-            command.Parameters.AddWithValue("clientId", clientId); // ID клиента
-            command.Parameters.AddWithValue("level", level); // INFO, WARNING, ERROR
-            command.Parameters.AddWithValue("messege", messege); // Что произошло
-            command.Parameters.AddWithValue("source", source); // Откуда вызов
-
-            await command.ExecuteNonQueryAsync();
-        }
-
-        //-------------------[Добавление лога админа в БД]-------------------//
-        public async static Task AddLogsAdmin(int idAdmin, string level, string doAdmin, string source)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var command = connection.CreateCommand();
-            command.CommandText = @"
-                    INSERT INTO LogsAdmins (IdAdmin, Level, Do, Source)
-                    VALUES (@idAdmin, @level, @doAdmin, @source)";
-            command.Parameters.AddWithValue("idAdmin", idAdmin); // ID админа
-            command.Parameters.AddWithValue("level", level); // INFO, WARNING, ERROR
-            command.Parameters.AddWithValue("doAdmin", doAdmin); // Что произошло
-            command.Parameters.AddWithValue("source", source); // Откуда вызов
-
-            await command.ExecuteNonQueryAsync();
-        }
-        
-
-        //-------------------[Проверки почты при регистрации (true - занята, false - свободна)]-------------------//
-        public async static Task<bool> CheckMailForReg(string mail)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var command = connection.CreateCommand();
-            command.CommandText = @"
-                    SELECT COUNT(*)
-                    FROM Client
-                    WHERE Mail = @mail";
-            command.Parameters.AddWithValue("mail", mail);
-
-            var result = await command.ExecuteScalarAsync();
-            int count = Convert.ToInt32(result);
-
-            return count > 0;
-        }
-        
-
-        //-------------------[Проверка пароля (Панель Администратора)]-------------------//
+        #region Проверка пароля (Панель Администратора)
         public readonly struct StructCheckPasswordAdmin(int id, string login, string password, string secureCode, int status, bool checkStatus)
         {
             public readonly int id = id;
@@ -860,47 +790,6 @@ namespace BankApplication
             }
             else return new StructCheckPasswordAdmin();
         }
-
-
-        //-------------------[Поиск уведомлений клиента (не прочитанные)]-------------------//
-        public readonly struct StructNotificationsClient(List<Notifications> notifications)
-        {
-            public readonly List<Notifications> Notifications = notifications;
-        }
-        public async static Task<StructNotificationsClient> SearchNotificationsClient(int clientid)
-        {
-            // Создаем пустой список
-            List<Notifications> notifications = [];
-
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var command = connection.CreateCommand();
-            command.CommandText = @"
-                    SELECT Id, Title, Message, CreateAt
-                    FROM Notifications
-                    WHERE ClientId = @clientid
-                    AND IsRead = 0";
-            command.Parameters.AddWithValue("clientid", clientid);
-
-            await using var reader = await command.ExecuteReaderAsync();
-
-            while (await reader.ReadAsync())
-            {
-                int id = reader.GetInt32(0);
-                string title = reader.GetString(1);
-                string message = reader.GetString(2);
-                DateTime timestamp = reader.GetDateTime(3);
-
-                notifications.Add(new Notifications(id, clientid, title, message, timestamp));
-            }
-
-            // Отдаем структуре полученный список из открытых запросов клиента
-            return new StructNotificationsClient(notifications);
-        }
-
         #endregion
 
 

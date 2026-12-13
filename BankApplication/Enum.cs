@@ -7,7 +7,7 @@ using System.Windows;
 
 namespace BankApplication
 {
-    // Enum-ы
+    #region Enum
     public enum CashBackStatus
     {
         NoCashback = 0,         // Сумма < 10000, кэшбека не будет
@@ -69,18 +69,21 @@ namespace BankApplication
         InternetAndTelevision = 2        // Интернет, ТВ и телефония
 
     }
+    #endregion
 
-    public readonly struct StructChangeDataClient(int idClient, string currentLogin, string newLogin, string currentPassword, string newPassword, string currentMail, string newMail)
+    #region StructChangeDataClient
+    public struct StructChangeDataClient
     {
-        public readonly int IdClient = idClient;
-        public readonly string CurrentLogin = currentLogin;
-        public readonly string NewLogin = newLogin;
-        public readonly string CurrentPassword = currentPassword;
-        public readonly string NewPassword = newPassword;
-        public readonly string CurrentMail = currentMail;
-        public readonly string NewMail = newMail;
+        public int IdClient;
+        public string CurrentLogin;
+        public string NewLogin;
+        public string CurrentPassword;
+        public string NewPassword;
+        public string CurrentMail;
+        public string NewMail;
 
     }
+    #endregion
 
 
     #region Классы-хранилища для методов перевода
