@@ -370,16 +370,16 @@ namespace BankApplication
         #endregion
 
 
-        #region Поиск карт и счетов клиента по ID клиента
-        public struct StructCheckCardsPaymentClient(List<BankCard> cards, List<PaymentAccount> paymentAccounts)
+        #region Поиск карт и счетов клиента (Авторизация)
+        public struct StructCheckCardsPaymentClient()
         {
-            public List<BankCard> cards = cards;
-            public List<PaymentAccount> paymentAccounts = paymentAccounts;
+            public List<BankCard> cards;
+            public List<PaymentAccountNaturalPerson> paymentAccounts;
         }
         public async static Task<StructCheckCardsPaymentClient> FindCardsClient(int clientId)
         {
             List<BankCard> cards = [];
-            List<PaymentAccount> paymentAccounts = [];
+            List<PaymentAccountNaturalPerson> paymentAccounts = [];
 
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
 
@@ -394,26 +394,49 @@ namespace BankApplication
                 await using var cmdDebit = connection.CreateCommand();
 
                 cmdDebit.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
+                //cmdDebit.CommandText = @"
+                //    SELECT Id, PaymnetAccountCard, CardNumber, BalanceCashback, IsCashbackEnabled, MinCashbackAmount, Status, Reason, CreateAt, CloseAt
+                //    FROM DebitCard
+                //    WHERE ClientId = @clientId";
+
                 cmdDebit.CommandText = @"
-                    SELECT Id, CardNumber, Balance, CashBack, Status, Reason, CreateAt, CloseAt, IsCashbackEnabled
-                    FROM DebitCard WHERE ClientId = @clientId";
+                    SELECT dc.Id, dc.CardNumber, dc.BalanceCashback, dc.IsCashbackEnabled, dc.MinCashbackAmount, dc.Status, dc.Reason, dc.CreateAt,
+                    nt.Id, nt.AccountNumber, nt.Bic, nt.CorAccount, nt.Balance, nt.Currency, nt.FrozenBalance, nt.Status, nt.Reason, nt.OpenedAt
+                    FROM DebitCard dc
+                    JOIN PaymentAccountNaturalType nt ON dc.PaymentAccountCard = nt.Id";
                 cmdDebit.Parameters.AddWithValue("clientId", clientId);
 
+                // ЗАКОНЧИЛ ТУТ
                 await using (var readerDebit = await cmdDebit.ExecuteReaderAsync())
                 {
                     while (await readerDebit.ReadAsync())
                     {
-                        int idcard = readerDebit.GetInt32(0);
-                        string cardnumber = readerDebit.GetString(1);
-                        decimal balance = readerDebit.GetDecimal(2);
-                        decimal cashback = readerDebit.GetDecimal(3);
-                        int status = readerDebit.GetInt32(4);
-                        string reason = readerDebit.IsDBNull(5) ? "" : readerDebit.GetString(5);
-                        DateTime createAt = readerDebit.GetDateTime(6);
-                        DateTime closeAt = readerDebit.IsDBNull(7) ? default : readerDebit.GetDateTime(7);
-                        int isCashbackEnabled = readerDebit.GetInt32(8);
+                        int idCard = readerDebit.GetInt32(0);
+                        int payment = readerDebit.GetInt32(1);
+                        string cardNumber = readerDebit.GetString(2);
+                        decimal balanceCashback = readerDebit.GetDecimal(3);
+                        bool isCashbackEnabled = readerDebit.GetInt32(4) == 1;
+                        decimal minCashbackAmount = readerDebit.GetDecimal(5);
+                        int status = readerDebit.GetInt32(6);
+                        string reason = readerDebit.GetString(7);
+                        DateTime createAt = readerDebit.GetDateTime(8);
+                        DateTime closeAt = readerDebit.IsDBNull(9) ? default : readerDebit.GetDateTime(9);                        
 
-                        cards.Add(new DebitCard(idcard, clientId, cardnumber, balance, cashback, status, reason, createAt, closeAt, isCashbackEnabled));
+                        #region Дебетовая карта
+                        var debitCard = new DebitCard
+                        {
+                            Id = idCard,
+                            ClientId = clientId,
+                            CreateAt = createAt,
+                            CloseAt = closeAt,
+
+                        };
+
+                        debitCard.SetStatus((CardStatus)status);
+                        debitCard.SetReason(reason);
+                        #endregion
+
+                        cards.Add(debitCard);
                     }
                 }     
                 #endregion

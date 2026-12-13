@@ -105,12 +105,7 @@ namespace BankApplication
         public PaymentAccountNaturalPerson PaymentAccountCard
         {
             get => paymentAccountCard;
-            init
-            {
-                if (value == null) throw new Exception($"Счет карты не может быть пустым (должен быть объект счета).");
-
-                paymentAccountCard = value;
-            }
+            init { paymentAccountCard = value ?? throw new Exception($"Счет карты не может быть пустым (должен быть объект счета)."); }
         }
 
 
