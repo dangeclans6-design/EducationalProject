@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace BankApplication
@@ -79,13 +82,13 @@ namespace BankApplication
     {
         private PaymentAccountNaturalPerson paymentAccountCard;
         private string cardNumber;
-        private CardStatus status;
 
         public int Id { get; init; }
         public int ClientId { get; init; }
         public DateTime CreateAt { get; init; }
-        public DateTime? CloseAt { get; init; }                                  // Дата закрытия карты (может быть NULL)
-        public string Reason { get; set; }
+        public DateTime? CloseAt { get; init; }                              // Дата закрытия карты (может быть NULL)
+        public CardStatus Status { get; private set; }
+        public string Reason { get; private set; }
         public virtual string Name { get; }
         public decimal Balance => PaymentAccountCard.Balance;                    // Короткий доступ к балансу
 
@@ -98,17 +101,7 @@ namespace BankApplication
 
                 cardNumber = value;
             }
-        }
-        public CardStatus Status
-        {
-            get => status;
-            set
-            {
-                status = value;
-                if (status == CardStatus.Active)
-                    Reason = null;
-            }
-        }        
+        }           
         public PaymentAccountNaturalPerson PaymentAccountCard
         {
             get => paymentAccountCard;
@@ -120,22 +113,36 @@ namespace BankApplication
             }
         }
 
-        protected static PaymentAccountNaturalPerson ExtractNaturalAccount(object obj) => obj switch
-        {
-            PaymentAccountNaturalPerson account => account,
-            BankCard card => card.PaymentAccountCard,
-            _ => throw new ArgumentException("Операция поддерживается только для счетов и карт физических лиц.")
-        };
 
         public abstract BasePreparePay PreparePay(decimal amount, ITarget target);
         public abstract Task Pay(BasePreparePay preview);
 
         public abstract BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source);
-        public abstract Task ReplenishBalance(BasePrepareReplenish preview);               
+        public abstract Task ReplenishBalance(BasePrepareReplenish preview);
 
         public abstract BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);
         public abstract Task Transfer(BasePrepareTransfer preview);
-        
+
+
+        // Измененить Status
+        public virtual void SetStatus(CardStatus newStatus)
+        {
+            if (newStatus == Status)
+                throw new ArgumentException("Ошибка: новый статус совпадает с текущим.");
+
+            if (newStatus == CardStatus.Active)
+                Reason = null;
+
+            Status = newStatus;
+        }
+
+        // Измененить Reason
+        public virtual void SetReason(string newReason)
+        {
+            TryReg.TryString(newReason, 5, 100);
+            Reason = newReason;
+        }
+
         public virtual bool PossibleToWithdraw(decimal amount)
         {
             return amount > 0 && Status == CardStatus.Active && PaymentAccountCard.Status == AccountStatus.Active;
@@ -144,38 +151,50 @@ namespace BankApplication
         {
             return amount > 0 && Status == CardStatus.Active && PaymentAccountCard.Status == AccountStatus.Active;
         }
+
+        protected static PaymentAccountNaturalPerson ExtractNaturalAccount(object obj) => obj switch
+        {
+            PaymentAccountNaturalPerson account => account,
+            BankCard card => card.PaymentAccountCard,
+            _ => throw new ArgumentException("Операция поддерживается только для счетов и карт физических лиц.")
+        };
     }
     #endregion
 
     #region Debit Card
     public class DebitCard : BankCard, IReplenishBalance, IPay, ICashbackCard
     {
-        private decimal balanceCashback;
-        private decimal minCashbackAmount;
-
         public override string Name => $"Дебетовая карта *{CardNumber[12..]}";
         public decimal LimitBalance { get; } = 6000000;
         public decimal LimitCashback { get; } = 400000;
-        public decimal BalanceCashback
-        {
-            get => balanceCashback;
-            private set
-            {
-                if (value < 0 || value > LimitCashback) throw new ArgumentOutOfRangeException(nameof(BalanceCashback), $"Свойство должно быть неотрицательным и меньше {LimitCashback} ({nameof(LimitCashback)}).");
-                balanceCashback = value;
-            }
-        }
-        public decimal MinCashbackAmount
-        {
-            get => minCashbackAmount;
-            private set
-            {
-                if (value < 0) throw new ArgumentOutOfRangeException(nameof(MinCashbackAmount), $"Свойство должно быть неотрицательным ({nameof(MinCashbackAmount)}).");
+        public decimal BalanceCashback { get; private set; }
+        public decimal MinCashbackAmount { get; private set; }
+        public bool IsCashbackEnabled { get; private set; }
 
-                minCashbackAmount = value;
-            }
+
+        // Изменить BalanceCashback
+        public void SetBalanceCashback(decimal newBalanceCashback)
+        {
+            if (newBalanceCashback < 0 || newBalanceCashback > LimitCashback)
+                throw new ArgumentOutOfRangeException($"Свойство {nameof(LimitCashback)} должно быть неотрицательным и меньше {LimitCashback}.");
+
+            BalanceCashback = newBalanceCashback;
         }
-        public bool IsCashbackEnabled { get; set; }
+
+        // Изменить MinCashbackAmount
+        public void SetMinCashbackAmount(decimal newMinCashbackAmount)
+        {
+            if (newMinCashbackAmount < 0)
+                throw new ArgumentOutOfRangeException($"Свойство {nameof(MinCashbackAmount)} должно быть неотрицательным.");
+
+            MinCashbackAmount = newMinCashbackAmount;
+        }
+
+        // Изменить IsCashbackEnabled
+        public void SetIsCashbackEnabled(bool newCashbackEnabled)
+        {
+            IsCashbackEnabled = newCashbackEnabled;
+        }            
 
 
         public override bool PossibleToWithdraw(decimal amount)
@@ -186,6 +205,7 @@ namespace BankApplication
         {
             return base.CanDeposit(amount) && (Balance + amount <= LimitBalance);
         }        
+
 
         #region Оплата
         private (decimal cashbackAmount, decimal newBalanceCashback, CashBackStatus cashbackStatus) CalculateCashback(decimal totalAmount, decimal rawCashback, decimal targetMinCashbackAmount)
@@ -281,15 +301,16 @@ namespace BankApplication
 
         public override async Task Pay(BasePreparePay preview)
         {
-            if (preview is not DebitCardPreparePay debitPreview) throw new ArgumentException("Неверный тип данных для оплаты дебетовой картой.");
+            if (preview is not DebitCardPreparePay debitPreview)
+                throw new ArgumentException("Неверный тип данных для оплаты с дебетовой карты.");
 
             bool IsDbUpdate = await DataBase.PayDebitCardToPaymentAccountLegalType(debitPreview);
 
             if (!IsDbUpdate)
                 throw new Exception($"Произошла непредвиденная ошибка!{Environment.NewLine}Пожалуйста, обновите страницу или повторите попытку позже.");
 
-            BalanceCashback = debitPreview.NewBalanceCashback;
-            PaymentAccountCard.SetBalance(debitPreview.NewBalanceSource);
+            PaymentAccountCard.SetBalance(preview.NewBalanceSource);
+            SetBalanceCashback(debitPreview.NewBalanceCashback);
         }
         #endregion
 
@@ -301,7 +322,7 @@ namespace BankApplication
 
             var sourceAccount = ExtractNaturalAccount(source);
             if (sourceAccount.Id == PaymentAccountCard.Id)
-                throw new InvalidOperationException("Невозможно пополнить карту с её же расчетного счета.");
+                throw new InvalidOperationException("Невозможно пополнить карту с самой себя.");
 
             decimal newBalanceTarget = PaymentAccountCard.Balance + amount;
             decimal newBalanceSource = sourceAccount.Balance - amount;
@@ -322,6 +343,7 @@ namespace BankApplication
 
             return outDebitCardPrepareReplenishBalance;
         }
+
         public async override Task ReplenishBalance(BasePrepareReplenish preview)
         {
             if (preview is not DebitCardPrepareReplenish debitPreview)
@@ -332,11 +354,10 @@ namespace BankApplication
             if (!IsDbUpdate)
                 throw new Exception($"Произошла непредвиденная ошибка!{Environment.NewLine}Пожалуйста, обновите страницу или повторите попытку позже.");
 
-            PaymentAccountCard.SetBalance(debitPreview.NewBalanceTarget);
-            debitPreview.SourceAccount.SetBalance(debitPreview.NewBalanceSource);
+            PaymentAccountCard.SetBalance(preview.NewBalanceTarget);
+            preview.SourceAccount.SetBalance(preview.NewBalanceSource);
         }
         #endregion
-
 
         #region Перевод денег
         public override BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target)
@@ -368,39 +389,18 @@ namespace BankApplication
             return outDebitCardPrepareTransfer;
         }
 
-        // ТУТ ЗАКОНЧИЛ
         public async override Task Transfer(BasePrepareTransfer preview)
         {
             if (preview is not DebitCardPrepareTransfer debitPreview)
-                throw new ArgumentException("Неверный тип данных для перевода с дебетовой карты");             // Защита, если вдруг будет передан неверный тип данных (на всякий случай)
+                throw new ArgumentException("Неверный тип данных для перевода с дебетовой карты.");
 
-            if (preview.Target is DebitCard debit)
-            {
-                decimal newBalanceTarget = debit.Balance + preview.TotalAmount;
+            bool IsDbUpdate = await DataBase.TransferDebitCard(debitPreview);
 
-                bool IsDbUpdate = await DataBase.TransferDebitCardToDebitCard(Id, preview.NewBalanceSource, Balance, BalanceCashback, debit.Id, newBalanceTarget, debit.Balance, debit.BalanceCashback);
+            if (!IsDbUpdate)
+                throw new Exception($"Произошла непредвиденная ошибка!{Environment.NewLine}Пожалуйста, обновите страницу или повторите попытку позже.");
 
-                if (IsDbUpdate)
-                {
-                    Balance = preview.NewBalanceSource;
-                    debit.Balance = newBalanceTarget;
-                }
-                else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
-            }
-
-            if (preview.Target is PaymentAccount payment)
-            {
-                decimal newBalanceTarget = payment.Balance + preview.TotalAmount;
-
-                bool IsDbUpdate = await DataBase.TransferDebitCardToPayment(Id, preview.NewBalanceSource, Balance, BalanceCashback, payment.Id, newBalanceTarget, payment.Balance);
-
-                if (IsDbUpdate)
-                {
-                    Balance = preview.NewBalanceSource;
-                    payment.Balance = newBalanceTarget;
-                }
-                else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
-            }
+            PaymentAccountCard.SetBalance(preview.NewBalanceSource);
+            preview.TargetAccount.SetBalance(preview.NewBalanceTarget);
         }
         #endregion
 
@@ -414,7 +414,6 @@ namespace BankApplication
     public abstract class PaymentAccount : ITarget, ITransfer
     {
         private string accountNumber;                                                   // Номер расчетного счета (20 цифр)
-        private decimal frozenBalance;                                                   // Заблокированный (замороженный) баланс
         private string corAccount;                                                       // Корреспондентский счет банка (20 цифр)
         private string bic;                                                              // БИК (Банковский идентификационный код) банка, в котором открыт этот счет (9 цифр)
 
@@ -458,31 +457,21 @@ namespace BankApplication
                 corAccount = value;
             }
         }
-        public decimal Balance { get; private set; }                                    // Текущий доступный остаток реальных денег на счете
-        public decimal FrozenBalance
-        {
-            get => frozenBalance;
-            private set
-            {
-                if (value < 0) throw new Exception($"Свойтсво {nameof(FrozenBalance)} должно быть неотрицательным.");
+        public decimal Balance { get; private set; }
+        public decimal FrozenBalance { get; private set; }
 
-                frozenBalance = value;
-            }
-        }
 
-        // Возможно ли сюда пополнить amount (target)
         public virtual bool CanDeposit(decimal amount)
         {
             return amount > 0 && Status == AccountStatus.Active;
         }
-
-        // Возможно ли от сюда оплатить amount (source)
         public virtual bool PossibleToWithdraw(decimal amount)
         {
             return amount > 0 && Status == AccountStatus.Active && Balance >= amount;
         }
 
-        // Изменение баланса
+
+        // Измененить Balance
         public virtual void SetBalance(decimal amount)
         {
             if (amount < 0)
@@ -493,6 +482,41 @@ namespace BankApplication
 
             Balance = amount;
         }
+
+        // Измененить FrozenBalance
+        public virtual void SetFrozenBalance(decimal amount)
+        {
+            if (amount < 0)
+                throw new Exception("Замороженный баланс счета не может быть отрицательным!");
+
+            FrozenBalance = amount;
+        }
+
+        // Измененить Status
+        public virtual void SetStatus(AccountStatus newStatus)
+        {
+            if (newStatus == Status)
+                throw new ArgumentException("Ошибка: новый статус совпадает с текущим.");
+
+            if (newStatus == AccountStatus.Active)
+                Reason = null;
+
+            Status = newStatus;
+        }
+
+        // Измененить Reason
+        public virtual void SetReason(string newReason)
+        {
+            TryReg.TryString(newReason, 5, 100);
+            Reason = newReason;
+        }
+
+        protected static PaymentAccountNaturalPerson ExtractNaturalAccount(object obj) => obj switch
+        {
+            PaymentAccountNaturalPerson account => account,
+            BankCard card => card.PaymentAccountCard,
+            _ => throw new ArgumentException("Операция поддерживается только для счетов и карт физических лиц.")
+        };
 
         public abstract BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target);
         public abstract Task Transfer(BasePrepareTransfer preview);
@@ -508,8 +532,53 @@ namespace BankApplication
     #region PaymentAccountNaturalPerson (Расчетный счет для физ. лиц)
     public class PaymentAccountNaturalPerson : PaymentAccount
     {
+        #region Оплата
+        public override BasePreparePay PreparePay(decimal amount, ITarget target)
+        {
+            bool withdraw = PossibleToWithdraw(amount);
+            bool candeposit = target.CanDeposit(amount);
 
+            if (withdraw && candeposit)
+            {
+                decimal newBalance = Balance - amount;
 
+                return new PaymountAccountPreparePay(amount, newBalance, target);
+            }
+            else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
+        }
+
+        public override async Task Pay(BasePreparePay preview)
+        {
+            if (preview is PaymountAccountPreparePay paymountPreview)
+            {
+                if (paymountPreview.Target is PaymentAccount target)
+                {
+                    decimal newBalanceTarget = target.Balance + paymountPreview.TotalAmount;
+
+                    bool IsDbUpdate = await DataBase.PayPaymentToPaymentAccount(Id, paymountPreview.NewBalanceSource, Balance, target.Id, newBalanceTarget, target.Balance);
+
+                    if (IsDbUpdate)
+                    {
+                        Balance = paymountPreview.NewBalanceSource;
+                        target.Balance = newBalanceTarget;
+                    }
+                    else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
+                }
+            }
+            else throw new ArgumentException("Неверный тип данных для оплаты дебетовой картой.");
+        }
+        #endregion
+
+        #region Пополнение баланса (ПОКА НЕДОСТУПНО)
+        public override BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source)
+        {
+            throw new NotImplementedException("Временно недоустпуно.");
+        }
+        public override async Task ReplenishBalance(BasePrepareReplenish preview)
+        {
+
+        }
+        #endregion
 
         #region Перевод денег
         public override BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target)
@@ -559,55 +628,7 @@ namespace BankApplication
                 else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
             }
         }
-        #endregion
-
-        #region Оплата
-        public override BasePreparePay PreparePay(decimal amount, ITarget target)
-        {
-            bool withdraw = PossibleToWithdraw(amount);
-            bool candeposit = target.CanDeposit(amount);
-
-            if (withdraw && candeposit)
-            {
-                decimal newBalance = Balance - amount;
-
-                return new PaymountAccountPreparePay(amount, newBalance, target);
-            }
-            else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
-        }
-
-        public override async Task Pay(BasePreparePay preview)
-        {
-            if (preview is PaymountAccountPreparePay paymountPreview)
-            {
-                if (paymountPreview.Target is PaymentAccount target)
-                {
-                    decimal newBalanceTarget = target.Balance + paymountPreview.TotalAmount;
-
-                    bool IsDbUpdate = await DataBase.PayPaymentToPaymentAccount(Id, paymountPreview.NewBalanceSource, Balance, target.Id, newBalanceTarget, target.Balance);
-
-                    if (IsDbUpdate)
-                    {
-                        Balance = paymountPreview.NewBalanceSource;
-                        target.Balance = newBalanceTarget;
-                    }
-                    else throw new Exception($"Произошла непредвиденная ошибка!\nПожалуйста, обновите страницу или повторите попытку позже.");
-                }
-            }
-            else throw new ArgumentException("Неверный тип данных для оплаты дебетовой картой.");
-        }
-        #endregion
-
-        #region Пополнение баланса (ПОКА НЕДОСТУПНО)
-        public override BasePrepareReplenish PrepareReplenishBalance(decimal amount, ISource source)
-        {
-            throw new NotImplementedException("Временно недоустпуно.");
-        }
-        public override async Task ReplenishBalance(BasePrepareReplenish preview)
-        {
-
-        }
-        #endregion
+        #endregion        
     }
     #endregion
 

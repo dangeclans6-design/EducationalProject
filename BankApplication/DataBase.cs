@@ -585,80 +585,8 @@ namespace BankApplication
         #endregion
 
 
-        #region Перевод с расчетного счета на дебетовую карту (Payment - D)
-
-        #region Пояснение (лично для меня)
-        /**
-        1. Создается объект соединения, и вызывается OpenAsync(). Теперь переменная connection представляет собой открытый канал связи с сервером MySQL
-        2. На базе открытого соединения стартует транзакция (BeginTransactionAsync()). Переменная transaction хранит её контекст — «контейнер» для будущих изменений
-        3. Создается объект SQL-команды, привязанный к соединению. Строкой cmdSource.Transaction = transaction; явно помещаем эту команду в созданную транзакцию. Теперь списание средств выполняется не само по себе, а как часть общей операции
-        4. Происходит то же самое для зачисления средств — создается команда cmdTarget и привязывается к той же самой переменной transaction
-        **/
-        #endregion
-        public async static Task<bool> TransferPaymentToDebitCard(int idPayment, decimal newBalanceSource, decimal currentBalanceSource, int idCard, decimal newBalanceTarget, decimal currentBalanceTarget, decimal currentCashbackTarget)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var transaction = await connection.BeginTransactionAsync();     // Открываем транзакцию
-
-            try
-            {
-                #region Действие 1: Списываем с source
-                await using var cmdSource = connection.CreateCommand();
-
-                cmdSource.Transaction = transaction;         // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО ДОЛЖНА БЫТЬ
-                cmdSource.CommandText = @"
-                    UPDATE PaymentAccount
-                    SET Balance = @newBalanceSource
-                    WHERE Id = @idPayment
-                    AND Balance = @currentBalanceSource
-                    AND Status = 1";
-                cmdSource.Parameters.AddWithValue("newBalanceSource", newBalanceSource);
-                cmdSource.Parameters.AddWithValue("idPayment", idPayment);
-                cmdSource.Parameters.AddWithValue("currentBalanceSource", currentBalanceSource);
-
-                int sourceRows = await cmdSource.ExecuteNonQueryAsync();
-
-                if (sourceRows == 0) return false;
-                #endregion
-
-                #region Действие 2: Зачисляем на target
-                await using var cmdTarget = connection.CreateCommand();
-
-                cmdTarget.Transaction = transaction;         // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО ДОЛЖНА БЫТЬ
-                cmdTarget.CommandText = @"
-                    UPDATE DebitCard
-                    SET Balance = @newBalanceTarget
-                    WHERE Id = @idCard
-                    AND Balance = @currentBalanceTarget                    
-                    AND CashBack = @currentCashbackTarget
-                    AND Status = 1";
-                cmdTarget.Parameters.AddWithValue("newBalanceTarget", newBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("idCard", idCard);
-                cmdTarget.Parameters.AddWithValue("currentBalanceTarget", currentBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("currentCashbackTarget", currentCashbackTarget); ;
-
-                int targetRows = await cmdTarget.ExecuteNonQueryAsync();
-
-                if (targetRows == 0) return false;
-                #endregion
-
-                await transaction.CommitAsync();            // Если все хорошо: Сохраняем оба действия в БД разом
-                return true;
-            }
-            catch
-            {
-                if (transaction != null) await transaction.RollbackAsync();
-                throw;
-            }
-        }
-        #endregion
-
-        #region Перевод с расчетного счета на расчетный счет (Payment - Payment)
-        public async static Task<bool> TransferPaymentToPayment(int idPayment, decimal newBalanceSource, decimal currentBalanceSource, int idPaymentTo, decimal newBalanceTarget, decimal currentBalanceTarget)
+        #region Перевод с расчетного счета
+        public async static Task<bool> TransferPayment(PaymountAccountPrepareTransfer paymentPreview)
         {
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
 
@@ -781,71 +709,7 @@ namespace BankApplication
         }
         #endregion
 
-        #region Перевод с дебетовой карты на дебетовую карту (D - D)
-        public async static Task<bool> TransferDebitCardToDebitCard(int idCard, decimal newBalanceSource, decimal currentBalanceSource, decimal currentCashbackSource,
-                                                                    int idCardTarget, decimal newBalanceTarget, decimal currentBalanceTarget, decimal currentCashbackTarget)
-        {
-            var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
-
-            await using var connection = new MySqlConnection(builder.ConnectionString);
-            await connection.OpenAsync();
-
-            await using var transaction = await connection.BeginTransactionAsync();     // Открываем транзакцию
-
-            try
-            {
-                #region Действие 1: Списываем с source
-                await using var cmdSource = connection.CreateCommand();
-
-                cmdSource.Transaction = transaction;         // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО ДОЛЖНА БЫТЬ
-                cmdSource.CommandText = @"
-                    UPDATE DebitCard
-                    SET Balance = @newBalanceSource
-                    WHERE Id = @idCard
-                    AND Balance = @currentBalanceSource           
-                    AND CashBack = @currentCashbackSource
-                    AND Status = 1";
-                cmdSource.Parameters.AddWithValue("newBalanceSource", newBalanceSource);
-                cmdSource.Parameters.AddWithValue("idCard", idCard);
-                cmdSource.Parameters.AddWithValue("currentBalanceSource", currentBalanceSource);
-                cmdSource.Parameters.AddWithValue("currentCashbackSource", currentCashbackSource); ;
-
-                int sourceRows = await cmdSource.ExecuteNonQueryAsync();
-
-                if (sourceRows == 0) return false;
-                #endregion
-
-                #region Действие 2: Зачисляем на target
-                await using var cmdTarget = connection.CreateCommand();
-
-                cmdTarget.Transaction = transaction;         // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО ДОЛЖНА БЫТЬ
-                cmdTarget.CommandText = @"
-                    UPDATE DebitCard
-                    SET Balance = @newBalanceTarget
-                    WHERE Id = @idCardTarget
-                    AND Balance = @currentBalanceTarget           
-                    AND CashBack = @currentCashbackTarget
-                    AND Status = 1";
-                cmdTarget.Parameters.AddWithValue("newBalanceTarget", newBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("idCardTarget", idCardTarget);
-                cmdTarget.Parameters.AddWithValue("currentBalanceTarget", currentBalanceTarget);
-                cmdTarget.Parameters.AddWithValue("currentCashbackTarget", currentCashbackTarget);
-
-                int targetRows = await cmdTarget.ExecuteNonQueryAsync();
-
-                if (targetRows == 0) return false;
-                #endregion
-
-                await transaction.CommitAsync();            // Если все хорошо: Сохраняем оба действия в БД разом
-                return true;
-            }
-            catch
-            {
-                if (transaction != null) await transaction.RollbackAsync();
-                throw;
-            }
-        }
-        #endregion
+        
 
 
         #region Изменить данные клиента

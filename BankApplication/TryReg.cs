@@ -26,31 +26,12 @@ namespace BankApplication
         public string Mail { get; set; }
         public DateTime CreateAt { get; }
 
-        public List<BankCard> Cards
-        {
-            get => cards ?? [];
-            private set
-            {
-
-            }
-        }
+        public List<BankCard> Cards { get => cards ?? []; private set; }
         public List<PaymentAccount> PaymentAccounts { get; set; }
 
-        public Client(int id, int clientType, string login, string password, string name1, string name2, string name3, string dateBirth, string numberPhone, string mail, DateTime createAt,
-                        List<BankCard> cards, List<PaymentAccount> paymentAccount)
+        public Client()
         {
-            Id = id;
-            ClientType = (ClientType)clientType;
-            Login = login;
-            Password = password;
-            Name1 = name1;
-            Name2 = name2;
-            Name3 = name3;
-            DateBirth = dateBirth;
-            NumberPhone = numberPhone;
-            Mail = mail;
-            CreateAt = createAt;
-            PaymentAccounts = paymentAccount;
+
         }
 
         public async Task<StructChangeDataClient> PrepareChangeDataClient(string newData, EnumChangeDataClient type)
@@ -75,14 +56,12 @@ namespace BankApplication
         {
             bool IsDbUpdate = await DataBase.ChangeDataClient(preview);
 
-            if (IsDbUpdate)
-            {
-                Login = preview.NewLogin;
-                Password = preview.NewPassword;
-                Mail = preview.NewMail;
-            }
-            else throw new Exception("Что-то пошло не так. Повторите пропытку позже.");
+            if (!IsDbUpdate)
+                throw new Exception("Что-то пошло не так при изменении личных данных. Повторите пропытку позже или обратитесь в поддержку.");
 
+            Login = preview.NewLogin;
+            Password = preview.NewPassword;
+            Mail = preview.NewMail;
         }
 
     }
@@ -94,11 +73,6 @@ namespace BankApplication
         public string Password { get; set; } = password;
         public string SecureCode { get; set; } = secureCode;
         public int Status { get; set; } = status;
-
-
-        public List<RequestAdmin> MyRequestAdmin { get; set; } = myRequest;
-        public List<RequestAdmin> RequestAdmin { get; set; } = request;
-        public List<RequestAdminFull> RequestAdminFull { get; set; } = requestFull;
 
         // Методы
         //----------------------[Принять запрос]------------------------//
@@ -273,39 +247,19 @@ namespace BankApplication
         }
         #endregion
 
-        #region Текст (1000 символов)
-        public static void TryString1000(string message)
+        #region Текст
+        public static void TryString(string text, int minCount, int maxCount)
         {
-            // Проверка на пустое поле
-            if (string.IsNullOrWhiteSpace(message)) throw new Exception("Поле не может быть пустым!");
+            if (string.IsNullOrWhiteSpace(text)) throw new Exception("Поле не может быть пустым!");
 
-            // Проверка на допустимые символы
-            foreach (char symb in message)
+            foreach (char symb in text)
             {
                 if (char.IsLetterOrDigit(symb) || char.IsWhiteSpace(symb) || char.IsControl(symb) || (symb == '-') || (symb == ',') || (symb == ':') || (symb == '_') || (symb == '.') || (symb == '!') || (symb == '+') || (symb == ' ')) continue;
-                else throw new Exception($"Недопустимый символ: '{symb}' (код в таблице: {(int)symb})");
+                else throw new Exception($"Недопустимый символ: '{symb}'.");
             }
 
-            // Провенрка на длинну
-            if (message.Length < 10 || message.Length > 1000) throw new Exception("Длина сообщения должна быть не менее 10 и не более 1000 символов!");
-        }
-        #endregion
-
-        #region Текст (300 символов)
-        public static void TryString300(string message)
-        {
-            // Проверка на пустое поле
-            if (string.IsNullOrWhiteSpace(message)) throw new Exception("Поле не может быть пустым!");
-
-            // Проверка на допустимые символы
-            foreach (char symb in message)
-            {
-                if (char.IsLetterOrDigit(symb) || char.IsWhiteSpace(symb) || char.IsControl(symb) || (symb == '-') || (symb == ',') || (symb == ':') ||  (symb == '_') || (symb == '.') || (symb == '!') || (symb == '+') || (symb == ' ')) continue;
-                else throw new Exception($"Недопустимый символ: '{symb}' (код в таблице: {(int)symb})");
-            }
-
-            // Провенрка на длинну
-            if (message.Length < 6 || message.Length > 300) throw new Exception("Длина комментария должна быть не менее 6 и не более 300 символов!");
+            if (text.Length < minCount || text.Length > maxCount)
+                throw new ArgumentOutOfRangeException($"Длина сообщения должна быть не менее {minCount} и не более {maxCount} символов!");
         }
         #endregion
 
