@@ -394,11 +394,6 @@ namespace BankApplication
                 await using var cmdDebit = connection.CreateCommand();
 
                 cmdDebit.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
-                //cmdDebit.CommandText = @"
-                //    SELECT Id, PaymnetAccountCard, CardNumber, BalanceCashback, IsCashbackEnabled, MinCashbackAmount, Status, Reason, CreateAt, CloseAt
-                //    FROM DebitCard
-                //    WHERE ClientId = @clientId";
-
                 cmdDebit.CommandText = @"
                     SELECT dc.Id, dc.CardNumber, dc.BalanceCashback, dc.IsCashbackEnabled, dc.MinCashbackAmount, dc.Status, dc.Reason, dc.CreateAt,
                     nt.Id, nt.AccountNumber, nt.Bic, nt.CorAccount, nt.Balance, nt.Currency, nt.FrozenBalance, nt.Status, nt.Reason, nt.OpenedAt
