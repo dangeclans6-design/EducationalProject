@@ -12,27 +12,20 @@ namespace BankApplication
 {
     public class Client
     {
-        private readonly List<BankCard> cards;
-
         public int Id { get; set; }
-        public ClientType ClientType { get; set; }
-        public string Login { get; set; }
-        public string Password { get; set; }
-        public string Name1 { get; set; }
-        public string Name2 { get; set; }
-        public string Name3 { get; set; }
-        public string DateBirth { get; set; }
-        public string NumberPhone { get; set; }
-        public string Mail { get; set; }
+        public ClientType ClientType { get; private set; }
+        public string Login { get; private set; }
+        public string Password { get; private set; }
+        public string Name1 { get; private set; }
+        public string Name2 { get; private set; }
+        public string Name3 { get; private set; }
+        public string DateBirth { get; private set; }
+        public string NumberPhone { get; private set; }
+        public string Mail { get; private set; }
         public DateTime CreateAt { get; }
 
-        public List<BankCard> Cards { get => cards ?? []; private set; }
+        public List<BankCard> Cards { get; private set; }
         public List<PaymentAccount> PaymentAccounts { get; set; }
-
-        public Client()
-        {
-
-        }
 
         public async Task<StructChangeDataClient> PrepareChangeDataClient(string newData, EnumChangeDataClient type)
         {
@@ -66,13 +59,13 @@ namespace BankApplication
 
     }
 
-    public class Admin(int id, string login, string password, string secureCode, int status, List<RequestAdmin> myRequest, List<RequestAdmin> request, List<RequestAdminFull> requestFull)
+    public class Admin
     {
-        public int Id { get; set; } = id;
-        public string Login { get; set; } = login;
-        public string Password { get; set; } = password;
-        public string SecureCode { get; set; } = secureCode;
-        public int Status { get; set; } = status;
+        public int Id { get; set; }
+        public string Login { get; set; }
+        public string Password { get; set; }
+        public string SecureCode { get; set; }
+        public int Status { get; set; }
 
         // Методы
         //----------------------[Принять запрос]------------------------//

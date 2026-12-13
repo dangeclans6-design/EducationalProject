@@ -101,7 +101,7 @@ namespace BankApplication
 
     public class DebitCardPrepareTransfer : BasePrepareTransfer { }
 
-    public class PaymountAccountPrepareTransfer : BasePrepareTransfer { }
+    public class PaymentAccountNaturalPersonPrepareTransfer : BasePrepareTransfer { }
 
     #endregion
 
@@ -150,6 +150,6 @@ namespace BankApplication
         public CashBackStatus CashbackStatus { get; init; }
     }
 
-    public class PaymountAccountPreparePay : BasePreparePay { }
+    public class PaymentAccountNaturalPersonPreparePay : BasePreparePay { }
     #endregion
 }
