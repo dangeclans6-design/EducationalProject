@@ -371,12 +371,12 @@ namespace BankApplication
 
 
         #region Поиск карт и счетов клиента (Авторизация)
-        public struct StructCheckCardsPaymentClient()
+        public struct StructCheckCardsPaymentClient
         {
-            public List<BankCard> cards;
-            public List<PaymentAccountNaturalPerson> paymentAccounts;
+            public List<BankCard> Cards;
+            public List<PaymentAccountNaturalPerson> PaymentAccounts;
         }
-        public async static Task<StructCheckCardsPaymentClient> FindCardsClient(int clientId)
+        public async static Task<StructCheckCardsPaymentClient> FindCardsAndPaymentClient(int clientId)
         {
             List<BankCard> cards = [];
             List<PaymentAccountNaturalPerson> paymentAccounts = [];
@@ -390,63 +390,16 @@ namespace BankApplication
 
             try
             {
-                #region Действие 1: Поиск дебетовых карт (DebitCard)
-                await using var cmdDebit = connection.CreateCommand();
+                Dictionary<int, PaymentAccountNaturalPerson> dictPayment = [];      // Сюда будем "складывать" все найденные счета (ссылки по ключу - Id)
 
-                cmdDebit.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
-                cmdDebit.CommandText = @"
-                    SELECT dc.Id, dc.CardNumber, dc.BalanceCashback, dc.IsCashbackEnabled, dc.MinCashbackAmount, dc.Status, dc.Reason, dc.CreateAt,
-                    nt.Id, nt.AccountNumber, nt.Bic, nt.CorAccount, nt.Balance, nt.Currency, nt.FrozenBalance, nt.Status, nt.Reason, nt.OpenedAt
-                    FROM DebitCard dc
-                    JOIN PaymentAccountNaturalType nt ON dc.PaymentAccountCard = nt.Id";
-                cmdDebit.Parameters.AddWithValue("clientId", clientId);
-
-                // ЗАКОНЧИЛ ТУТ
-                await using (var readerDebit = await cmdDebit.ExecuteReaderAsync())
-                {
-                    while (await readerDebit.ReadAsync())
-                    {
-                        int idCard = readerDebit.GetInt32(0);
-                        int payment = readerDebit.GetInt32(1);
-                        string cardNumber = readerDebit.GetString(2);
-                        decimal balanceCashback = readerDebit.GetDecimal(3);
-                        bool isCashbackEnabled = readerDebit.GetInt32(4) == 1;
-                        decimal minCashbackAmount = readerDebit.GetDecimal(5);
-                        int status = readerDebit.GetInt32(6);
-                        string reason = readerDebit.GetString(7);
-                        DateTime createAt = readerDebit.GetDateTime(8);
-                        DateTime closeAt = readerDebit.IsDBNull(9) ? default : readerDebit.GetDateTime(9);                        
-
-                        #region Дебетовая карта
-                        var debitCard = new DebitCard
-                        {
-                            Id = idCard,
-                            ClientId = clientId,
-                            CreateAt = createAt,
-                            CloseAt = closeAt,
-
-                        };
-
-                        debitCard.SetStatus((CardStatus)status);
-                        debitCard.SetReason(reason);
-                        #endregion
-
-                        cards.Add(debitCard);
-                    }
-                }     
-                #endregion
-
-                #region Действие 2: Поиск кредитных карт клиента (ПОКА ЧТО ПУСТО)
-
-                #endregion
-
-                #region Действие 3: Поиск счетов (PaymentAccount)
+                #region Действие 1: PaymentAccountNaturalPerson
                 await using var cmdPaymentAccount = connection.CreateCommand();
 
                 cmdPaymentAccount.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
                 cmdPaymentAccount.CommandText = @"
-                    SELECT Id, AccountNumber, Bic, CorAccount, Balance, Currency, FrozenBalance, Status, Reason, OpenedAt, ClosedAt, IsCashbackAllowed
-                    FROM PaymentAccount WHERE ClientId = @clientId";
+                    SELECT Id, AccountNumber, Bic, CorAccount, Balance, Currency, FrozenBalance, Status, Reason, OpenedAt
+                    FROM PaymentAccountNaturalType
+                    WHERE ClientId = @clientId";
                 cmdPaymentAccount.Parameters.AddWithValue("clientId", clientId);
 
                 await using (var readerPayment = await cmdPaymentAccount.ExecuteReaderAsync())
@@ -460,20 +413,96 @@ namespace BankApplication
                         decimal balance = readerPayment.GetDecimal(4);
                         int currency = readerPayment.GetInt32(5);
                         decimal frozenBalance = readerPayment.GetDecimal(6);
-                        int status = readerPayment.GetInt32(7);
-                        string reason = readerPayment.IsDBNull(8) ? default : readerPayment.GetString(8);
+                        int paymentStatus = readerPayment.GetInt32(7);
+                        string paymentReason = readerPayment.IsDBNull(8) ? null : readerPayment.GetString(8);
                         DateTime openedAt = readerPayment.GetDateTime(9);
-                        DateTime closedAt = readerPayment.IsDBNull(10) ? default : readerPayment.GetDateTime(10);
-                        int isCashbackAllowed = readerPayment.GetInt32(11);
 
-                        paymentAccounts.Add(new PaymentAccount(idPayment, clientId, accountNumber, bic, corAccount, balance, currency, frozenBalance, status, reason, openedAt, closedAt, isCashbackAllowed));
+                        #region Счет карты
+                        var payment = new PaymentAccountNaturalPerson
+                        {
+                            Id = idPayment,
+                            ClientId = clientId,
+                            Currency = (Currency)currency,
+                            OpenedAt = openedAt,
+                            AccountNumber = accountNumber,
+                            Bic = bic,
+                            CorAccount = corAccount
+                        };
+
+                        payment.SetStatus((AccountStatus)paymentStatus);
+                        payment.SetReason(paymentReason);
+                        payment.SetBalance(balance);
+                        payment.SetFrozenBalance(frozenBalance);
+                        #endregion
+
+                        dictPayment[idPayment] = payment;
                     }
-                }                    
+                }
                 #endregion
 
-                await transaction.CommitAsync();                                           // Если все хорошо: Сохраняем все действия в БД разом
+                #region Действие 2: DebitCard
+                await using var cmdDebit = connection.CreateCommand();
 
-                return new StructCheckCardsPaymentClient(cards, paymentAccounts);            // Отдаем структуре полученные списоки
+                cmdDebit.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
+                cmdDebit.CommandText = @"
+                    SELECT Id, CardNumber, BalanceCashback, IsCashbackEnabled, MinCashbackAmount, Status, Reason, CreateAt, PaymentAccountCard
+                    FROM DebitCard
+                    WHERE ClientId = @clientId";
+                cmdDebit.Parameters.AddWithValue("clientId", clientId);
+
+                await using (var readerDebit = await cmdDebit.ExecuteReaderAsync())
+                {
+                    while (await readerDebit.ReadAsync())
+                    {
+                        int idCard = readerDebit.GetInt32(0);
+                        string cardNumber = readerDebit.GetString(1);
+                        decimal balanceCashback = readerDebit.GetDecimal(2);
+                        int isCashbackEnabled = readerDebit.GetInt32(3);
+                        decimal minCashbackAmount = readerDebit.GetDecimal(4);
+                        int cardStatus = readerDebit.GetInt32(5);
+                        string cardReason = readerDebit.IsDBNull(6) ? null : readerDebit.GetString(6);
+                        DateTime createAt = readerDebit.GetDateTime(7);
+                        int paymentId = readerDebit.GetInt32(8);
+
+                        #region Дебетовая карта
+                        var debitCard = new DebitCard
+                        {
+                            Id = idCard,
+                            ClientId = clientId,
+                            CreateAt = createAt,
+                            PaymentAccountCard = dictPayment[paymentId],
+                            CardNumber = cardNumber
+                        };
+
+                        debitCard.SetStatus((CardStatus)cardStatus);
+                        debitCard.SetReason(cardReason);
+                        debitCard.SetMinCashbackAmount(minCashbackAmount);
+                        debitCard.SetBalanceCashback(balanceCashback);
+
+                        if (isCashbackEnabled == 1) debitCard.EnableCashback();
+                        else debitCard.DisableCashback();
+                        #endregion
+
+                        cards.Add(debitCard);
+                    }
+                }
+                #endregion
+
+                #region Действие 3: CreditCard (Пока пусто)
+
+                #endregion
+
+                var linkedId = cards.Select(c => c.PaymentAccountCard.Id).ToHashSet();
+                paymentAccounts = dictPayment.Values.Where(p => !linkedId.Contains(p.Id))?.ToList();
+
+                var outData = new StructCheckCardsPaymentClient
+                {
+                    Cards = cards,
+                    PaymentAccounts = paymentAccounts
+                };
+
+                await transaction.CommitAsync();                // Если все хорошо: Сохраняем все действия в БД разом
+                return outData;                                 // Отдаем структуре полученные списоки
             }
             catch
             {
@@ -484,22 +513,8 @@ namespace BankApplication
         #endregion
 
 
-        #region Проверка пароля (Авторизация)
-        public struct StructCheckPassword
-        {
-            public int Id;
-            public int ClientType;
-            public string Login;
-            public string Password;
-            public string Name1;
-            public string Name2;
-            public string Name3;
-            public string DateBirth;
-            public string NumberPhone;
-            public string Mail;
-            public DateTime CreateAt;
-        }
-        public async static Task<StructCheckPassword> CheckPasswordAndOutDataClient(string login)
+        #region Проверка пароля (Авторизация)       
+        public async static Task<StructDataClientForAuth> CheckPasswordAndOutDataClient(string login)
         {
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
 
@@ -529,7 +544,7 @@ namespace BankApplication
                 DateTime createAt = reader.GetDateTime(9);
 
                 #region Объект возврата
-                var outStruct = new StructCheckPassword
+                var outStruct = new StructDataClientForAuth
                 {
                     Id = id,
                     ClientType = clientType,
@@ -547,7 +562,7 @@ namespace BankApplication
 
                 return outStruct;
             }
-            else return new StructCheckPassword();
+            else return new StructDataClientForAuth();
         }
         #endregion
 

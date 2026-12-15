@@ -19,6 +19,7 @@ namespace BankApplication
             InitializeComponent();
             DoubleBuffered = true;
         }
+
         //--------------------[Кнопка "Войти"]---------------------//
         private async void GoAuth_Click(object sender, EventArgs e)
         {
@@ -35,61 +36,26 @@ namespace BankApplication
                     return;
                 }
 
-                var findCardsClient = await DataBase.FindCardsClient(clientData.Id);
-
-
-
-
-
-                if (clientData.Login != null)                   // Если нашел пользователя с Login == login
+                if (clientData.Password != password)
                 {
-                    if (clientData.Password == password)        // Если пароли совпадают
-                    {                        
-                        var findCardsClient = await DataBase.FindCardsClient(clientData.Id);
-                        
-                        Client currentClient = new(
-                            clientData.Id,
-                            clientData.ClientType,
-                            clientData.Login,
-                            clientData.Password,
-                            clientData.Name1,
-                            clientData.Name2,
-                            clientData.Name3,
-                            clientData.DateBirth,
-                            clientData.NumberPhone,
-                            clientData.Mail,
-                            clientData.CreateAt,
-                            findCardsClient.cards,
-                            findCardsClient.paymentAccounts
-                            );
-
-                        Session.CurrentClient = currentClient;
-
-                        ClientMenu clientMenu = new();
-                        Hide();
-
-                        MessageBox.Show($"Вы успешно авторизировались!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                        clientMenu.Show();
-                    }
-                    else
-                    {
-                        MessageBox.Show($"Вы ввели неверный пароль!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        count++;
-                        return;
-                    }
-                }
-                else
-                {
-                    MessageBox.Show($"Вы ввели неверный логин!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    count++;
+                    MessageBox.Show($"Вы ввели неверный пароль!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
+
                 }
+
+                var currentClient = await Client.CreateClientAsync(clientData);
+
+                Session.CurrentClient = currentClient;                
+
+                MessageBox.Show($"Вы успешно авторизировались!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                ClientMenu clientMenu = new();
+                Hide();
+                clientMenu.Show();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"{ex}", "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                count++;
+                MessageBox.Show($"{ex.Message}", "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
         //--------------------[Кнопка "Назад"]---------------------//

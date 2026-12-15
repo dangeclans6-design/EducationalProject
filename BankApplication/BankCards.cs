@@ -120,7 +120,7 @@ namespace BankApplication
 
 
         // Измененить Status
-        public virtual void SetStatus(CardStatus newStatus)
+        internal virtual void SetStatus(CardStatus newStatus)
         {
             if (newStatus == Status)
                 throw new ArgumentException("Ошибка: новый статус совпадает с текущим.");
@@ -132,7 +132,7 @@ namespace BankApplication
         }
 
         // Измененить Reason
-        public virtual void SetReason(string newReason)
+        internal virtual void SetReason(string newReason)
         {
             TryReg.TryString(newReason, 5, 100);
             Reason = newReason;
@@ -168,28 +168,33 @@ namespace BankApplication
 
 
         // Изменить BalanceCashback
-        public void SetBalanceCashback(decimal newBalanceCashback)
+        internal void SetBalanceCashback(decimal newBalanceCashback)
         {
-            if (newBalanceCashback < 0 || newBalanceCashback > LimitCashback)
-                throw new ArgumentOutOfRangeException($"Свойство {nameof(LimitCashback)} должно быть неотрицательным и меньше {LimitCashback}.");
+            ArgumentOutOfRangeException.ThrowIfNegative(newBalanceCashback, nameof(BalanceCashback));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(newBalanceCashback, LimitCashback, nameof(BalanceCashback));
 
             BalanceCashback = newBalanceCashback;
         }
 
         // Изменить MinCashbackAmount
-        public void SetMinCashbackAmount(decimal newMinCashbackAmount)
+        internal void SetMinCashbackAmount(decimal newMinCashbackAmount)
         {
-            if (newMinCashbackAmount < 0)
-                throw new ArgumentOutOfRangeException($"Свойство {nameof(MinCashbackAmount)} должно быть неотрицательным.");
+            ArgumentOutOfRangeException.ThrowIfNegative(newMinCashbackAmount, nameof(MinCashbackAmount)); // Ошибка если меньше нуля
 
             MinCashbackAmount = newMinCashbackAmount;
         }
 
-        // Изменить IsCashbackEnabled
-        public void SetIsCashbackEnabled(bool newCashbackEnabled)
+        // Включить IsCashbackEnabled
+        internal void EnableCashback()
         {
-            IsCashbackEnabled = newCashbackEnabled;
-        }            
+            IsCashbackEnabled = true;
+        }
+
+        // Выключить IsCashbackEnabled
+        internal void DisableCashback()
+        {
+            IsCashbackEnabled = false;
+        }
 
 
         public override bool PossibleToWithdraw(decimal amount)
@@ -415,7 +420,7 @@ namespace BankApplication
         public int Id { get; init;  }                                                   // Id счета в БД
         public int ClientId { get; init; }                                              // Id владельца счета
         public string Name => $"Расчетный счет *{AccountNumber[16..]}";                 // Имя
-        public Currency Currency { get; private set; }                                  // Валюта счета
+        public Currency Currency { get; internal set; }                                 // Валюта счета
         public AccountStatus Status { get; private set; }                               // Состояние счета
         public string Reason { get; private set; }                                      // Причина статуса
         public DateTime OpenedAt { get; init; }                                         // Дата открытия счета
@@ -469,8 +474,7 @@ namespace BankApplication
         // Измененить Balance
         public virtual void SetBalance(decimal amount)
         {
-            if (amount < 0)
-                throw new Exception("Баланс счета не может быть отрицательным!");
+            ArgumentOutOfRangeException.ThrowIfNegative(amount, nameof(Balance));
 
             if (Status != AccountStatus.Active)
                 throw new Exception("Баланс счета невозможно изменить (счет не активен).");
@@ -481,8 +485,7 @@ namespace BankApplication
         // Измененить FrozenBalance
         public virtual void SetFrozenBalance(decimal amount)
         {
-            if (amount < 0)
-                throw new Exception("Замороженный баланс счета не может быть отрицательным!");
+            ArgumentOutOfRangeException.ThrowIfNegative(amount, nameof(FrozenBalance));
 
             FrozenBalance = amount;
         }

@@ -7,25 +7,57 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static BankApplication.DataBase;
 
 namespace BankApplication
 {
     public class Client
     {
-        public int Id { get; internal set; }
-        public ClientType ClientType { get; internal set; }
-        public string Login { get; internal set; }
-        public string Password { get; internal set; }
-        public string Name1 { get; internal set; }
-        public string Name2 { get; internal set; }
-        public string Name3 { get; internal set; }
-        public string DateBirth { get; internal set; }
-        public string NumberPhone { get; internal set; }
-        public string Mail { get; internal set; }
-        public DateTime CreateAt { get; }
+        public int Id { get; init; }
+        public ClientType ClientType { get; init; }
+        public string Login { get; private set; }
+        public string Password { get; private set; }
+        public string Name1 { get; private set; }
+        public string Name2 { get; private set; }
+        public string Name3 { get; private set; }
+        public string DateBirth { get; private set; }
+        public string NumberPhone { get; private set; }
+        public string Mail { get; private set; }
+        public DateTime CreateAt { get; init; }
 
         public List<BankCard> Cards { get; internal set; }
-        public List<PaymentAccount> PaymentAccounts { get; internal set; }
+        public List<PaymentAccountNaturalPerson> PaymentAccounts { get; internal set; }
+
+        private Client() { } // Защита чтобы никто не мог создать пустого клиента (в обход)
+
+        public static async Task<Client> CreateClientAsync(StructDataClientForAuth dataClient)
+        {
+            var find = await FindCardsAndPaymentClient(dataClient.Id);
+
+            return new Client
+            {
+                Id = dataClient.Id,
+                ClientType = (ClientType)dataClient.ClientType,
+                Login = dataClient.Login,
+                Password = dataClient.Password,
+                Name1 = dataClient.Name1,
+                Name2 = dataClient.Name2,
+                Name3 = dataClient.Name3,
+                DateBirth = dataClient.DateBirth,
+                NumberPhone = dataClient.NumberPhone,
+                Mail = dataClient.Mail,
+                CreateAt = dataClient.CreateAt,
+                Cards = find.Cards,
+                PaymentAccounts = find.PaymentAccounts
+            };
+        }
+
+        public async Task RefreshCardsAndAccountsAsync()
+        {
+            var find = await FindCardsAndPaymentClient(Id);
+            Cards = find.Cards;
+            PaymentAccounts = find.PaymentAccounts;
+        }
 
         public async Task<StructChangeDataClient> PrepareChangeDataClient(string newData, EnumChangeDataClient type)
         {

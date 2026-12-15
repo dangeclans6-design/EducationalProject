@@ -85,6 +85,23 @@ namespace BankApplication
     }
     #endregion
 
+    #region StructDataClientForAuth
+    public struct StructDataClientForAuth
+    {
+        public int Id;
+        public int ClientType;
+        public string Login;
+        public string Password;
+        public string Name1;
+        public string Name2;
+        public string Name3;
+        public string DateBirth;
+        public string NumberPhone;
+        public string Mail;
+        public DateTime CreateAt;
+    }
+    #endregion
+
 
     #region Классы-хранилища для методов перевода
     public class BasePrepareTransfer
