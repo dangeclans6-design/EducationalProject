@@ -371,14 +371,110 @@ namespace BankApplication
 
 
         #region Поиск карт и счетов клиента (Авторизация)
-        public struct StructCheckCardsPaymentClient
+        private async static Task<Dictionary<int, PaymentAccountNaturalPerson>> LoadNaturalAccountsAsync(MySqlConnection connection, MySqlTransaction transaction, int clientId)
         {
-            public List<BankCard> Cards;
-            public List<PaymentAccountNaturalPerson> PaymentAccounts;
+            Dictionary<int, PaymentAccountNaturalPerson> dictPayment = [];
+
+            await using var cmdPaymentAccount = connection.CreateCommand();
+
+            cmdPaymentAccount.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
+            cmdPaymentAccount.CommandText = @"
+                    SELECT Id, AccountNumber, Bic, CorAccount, Balance, Currency, FrozenBalance, Status, Reason, OpenedAt
+                    FROM PaymentAccountNaturalType
+                    WHERE ClientId = @clientId";
+            cmdPaymentAccount.Parameters.AddWithValue("clientId", clientId);
+
+            await using var readerPayment = await cmdPaymentAccount.ExecuteReaderAsync();
+
+            while (await readerPayment.ReadAsync())
+            {
+                int idPayment = readerPayment.GetInt32(0);
+                string accountNumber = readerPayment.GetString(1);
+                string bic = readerPayment.GetString(2);
+                string corAccount = readerPayment.GetString(3);
+                decimal balance = readerPayment.GetDecimal(4);
+                int currency = readerPayment.GetInt32(5);
+                decimal frozenBalance = readerPayment.GetDecimal(6);
+                int paymentStatus = readerPayment.GetInt32(7);
+                string paymentReason = readerPayment.IsDBNull(8) ? null : readerPayment.GetString(8);
+                DateTime openedAt = readerPayment.GetDateTime(9);
+
+                #region Счет карты
+                var payment = new PaymentAccountNaturalPerson
+                {
+                    Id = idPayment,
+                    ClientId = clientId,
+                    Currency = (Currency)currency,
+                    OpenedAt = openedAt,
+                    AccountNumber = accountNumber,
+                    Bic = bic,
+                    CorAccount = corAccount
+                };
+
+                payment.SetStatus((AccountStatus)paymentStatus);
+                payment.SetReason(paymentReason);
+                payment.SetBalance(balance);
+                payment.SetFrozenBalance(frozenBalance);
+                #endregion
+
+                dictPayment[idPayment] = payment;
+            }
+
+            return dictPayment;
         }
-        public async static Task<StructCheckCardsPaymentClient> FindCardsAndPaymentClient(int clientId)
+
+        // ТУТ ОСТАНОВИЛСЯ
+        private async static Task<List<BankCard>> LoadDebitCardsAsync(MySqlConnection connection, MySqlTransaction transaction, int clientId, Dictionary<int, PaymentAccountNaturalPerson>)
         {
-            List<BankCard> cards = [];
+            await using var cmdDebit = connection.CreateCommand();
+
+            cmdDebit.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
+            cmdDebit.CommandText = @"
+                    SELECT Id, CardNumber, BalanceCashback, IsCashbackEnabled, MinCashbackAmount, Status, Reason, CreateAt, PaymentAccountCard
+                    FROM DebitCard
+                    WHERE ClientId = @clientId";
+            cmdDebit.Parameters.AddWithValue("clientId", clientId);
+
+            await using (var readerDebit = await cmdDebit.ExecuteReaderAsync())
+            {
+                while (await readerDebit.ReadAsync())
+                {
+                    int idCard = readerDebit.GetInt32(0);
+                    string cardNumber = readerDebit.GetString(1);
+                    decimal balanceCashback = readerDebit.GetDecimal(2);
+                    int isCashbackEnabled = readerDebit.GetInt32(3);
+                    decimal minCashbackAmount = readerDebit.GetDecimal(4);
+                    int cardStatus = readerDebit.GetInt32(5);
+                    string cardReason = readerDebit.IsDBNull(6) ? null : readerDebit.GetString(6);
+                    DateTime createAt = readerDebit.GetDateTime(7);
+                    int paymentId = readerDebit.GetInt32(8);
+
+                    #region Дебетовая карта
+                    var debitCard = new DebitCard
+                    {
+                        Id = idCard,
+                        ClientId = clientId,
+                        CreateAt = createAt,
+                        PaymentAccountCard = dictPayment[paymentId],
+                        CardNumber = cardNumber
+                    };
+
+                    debitCard.SetStatus((CardStatus)cardStatus);
+                    debitCard.SetReason(cardReason);
+                    debitCard.SetMinCashbackAmount(minCashbackAmount);
+                    debitCard.SetBalanceCashback(balanceCashback);
+
+                    if (isCashbackEnabled == 1) debitCard.EnableCashback();
+                    else debitCard.DisableCashback();
+                    #endregion
+
+                    cards.Add(debitCard);
+                }
+            }
+        }
+
+        public async static Task<StructFindCardsPaymentClient> FindCardsAndPaymentClient(int clientId)
+        {
             List<PaymentAccountNaturalPerson> paymentAccounts = [];
 
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
@@ -390,112 +486,14 @@ namespace BankApplication
 
             try
             {
-                Dictionary<int, PaymentAccountNaturalPerson> dictPayment = [];      // Сюда будем "складывать" все найденные счета (ссылки по ключу - Id)
+                var dictPayment = await LoadNaturalAccountsAsync(connection, transaction, clientId);
 
-                #region Действие 1: PaymentAccountNaturalPerson
-                await using var cmdPaymentAccount = connection.CreateCommand();
-
-                cmdPaymentAccount.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
-                cmdPaymentAccount.CommandText = @"
-                    SELECT Id, AccountNumber, Bic, CorAccount, Balance, Currency, FrozenBalance, Status, Reason, OpenedAt
-                    FROM PaymentAccountNaturalType
-                    WHERE ClientId = @clientId";
-                cmdPaymentAccount.Parameters.AddWithValue("clientId", clientId);
-
-                await using (var readerPayment = await cmdPaymentAccount.ExecuteReaderAsync())
-                {
-                    while (await readerPayment.ReadAsync())
-                    {
-                        int idPayment = readerPayment.GetInt32(0);
-                        string accountNumber = readerPayment.GetString(1);
-                        string bic = readerPayment.GetString(2);
-                        string corAccount = readerPayment.GetString(3);
-                        decimal balance = readerPayment.GetDecimal(4);
-                        int currency = readerPayment.GetInt32(5);
-                        decimal frozenBalance = readerPayment.GetDecimal(6);
-                        int paymentStatus = readerPayment.GetInt32(7);
-                        string paymentReason = readerPayment.IsDBNull(8) ? null : readerPayment.GetString(8);
-                        DateTime openedAt = readerPayment.GetDateTime(9);
-
-                        #region Счет карты
-                        var payment = new PaymentAccountNaturalPerson
-                        {
-                            Id = idPayment,
-                            ClientId = clientId,
-                            Currency = (Currency)currency,
-                            OpenedAt = openedAt,
-                            AccountNumber = accountNumber,
-                            Bic = bic,
-                            CorAccount = corAccount
-                        };
-
-                        payment.SetStatus((AccountStatus)paymentStatus);
-                        payment.SetReason(paymentReason);
-                        payment.SetBalance(balance);
-                        payment.SetFrozenBalance(frozenBalance);
-                        #endregion
-
-                        dictPayment[idPayment] = payment;
-                    }
-                }
-                #endregion
-
-                #region Действие 2: DebitCard
-                await using var cmdDebit = connection.CreateCommand();
-
-                cmdDebit.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
-                cmdDebit.CommandText = @"
-                    SELECT Id, CardNumber, BalanceCashback, IsCashbackEnabled, MinCashbackAmount, Status, Reason, CreateAt, PaymentAccountCard
-                    FROM DebitCard
-                    WHERE ClientId = @clientId";
-                cmdDebit.Parameters.AddWithValue("clientId", clientId);
-
-                await using (var readerDebit = await cmdDebit.ExecuteReaderAsync())
-                {
-                    while (await readerDebit.ReadAsync())
-                    {
-                        int idCard = readerDebit.GetInt32(0);
-                        string cardNumber = readerDebit.GetString(1);
-                        decimal balanceCashback = readerDebit.GetDecimal(2);
-                        int isCashbackEnabled = readerDebit.GetInt32(3);
-                        decimal minCashbackAmount = readerDebit.GetDecimal(4);
-                        int cardStatus = readerDebit.GetInt32(5);
-                        string cardReason = readerDebit.IsDBNull(6) ? null : readerDebit.GetString(6);
-                        DateTime createAt = readerDebit.GetDateTime(7);
-                        int paymentId = readerDebit.GetInt32(8);
-
-                        #region Дебетовая карта
-                        var debitCard = new DebitCard
-                        {
-                            Id = idCard,
-                            ClientId = clientId,
-                            CreateAt = createAt,
-                            PaymentAccountCard = dictPayment[paymentId],
-                            CardNumber = cardNumber
-                        };
-
-                        debitCard.SetStatus((CardStatus)cardStatus);
-                        debitCard.SetReason(cardReason);
-                        debitCard.SetMinCashbackAmount(minCashbackAmount);
-                        debitCard.SetBalanceCashback(balanceCashback);
-
-                        if (isCashbackEnabled == 1) debitCard.EnableCashback();
-                        else debitCard.DisableCashback();
-                        #endregion
-
-                        cards.Add(debitCard);
-                    }
-                }
-                #endregion
-
-                #region Действие 3: CreditCard (Пока пусто)
-
-                #endregion
+                
 
                 var linkedId = cards.Select(c => c.PaymentAccountCard.Id).ToHashSet();
                 paymentAccounts = dictPayment.Values.Where(p => !linkedId.Contains(p.Id))?.ToList();
 
-                var outData = new StructCheckCardsPaymentClient
+                var outData = new StructFindCardsPaymentClient
                 {
                     Cards = cards,
                     PaymentAccounts = paymentAccounts

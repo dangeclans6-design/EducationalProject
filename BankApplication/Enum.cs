@@ -102,6 +102,14 @@ namespace BankApplication
     }
     #endregion
 
+    #region StructFindCardsPaymentClient
+    public struct StructFindCardsPaymentClient
+    {
+        public List<BankCard> Cards;
+        public List<PaymentAccountNaturalPerson> PaymentAccounts;
+    }
+    #endregion
+
 
     #region Классы-хранилища для методов перевода
     public class BasePrepareTransfer
