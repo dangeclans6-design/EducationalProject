@@ -1,4 +1,5 @@
-﻿using ReaLTaiizor.Forms;
+﻿using System.Runtime.InteropServices;
+using ReaLTaiizor.Forms;
 using ReaLTaiizor.Manager;
 using System;
 using System.Collections.Generic;
@@ -13,24 +14,36 @@ namespace BankApplication
 {
     public partial class Auth : MetroForm
     {
-        private int count = 1;      // Количество попыток
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+        private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+        private const int DWMWCP_ROUND = 2;
+
         public Auth()
         {
             InitializeComponent();
             DoubleBuffered = true;
+
+            int preference = DWMWCP_ROUND;
+            DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
         }
 
-        //--------------------[Кнопка "Войти"]---------------------//
+        // ЗАКОНЧИЛ ТУТ (ПЕРЕХОД В МЕНЮ КЛИЕНТА)
+        #region Войти (GoAuth)
         private async void GoAuth_Click(object sender, EventArgs e)
         {
-            string login = login_auth.Text.Trim();              // Введенный пользователем логин
-            string password = password_auth.Text.Trim();        // Введенный пользователем пароль
+            string login = login_auth.TextButton.Trim();              // Введенный пользователем логин
+            string password = password_auth.TextButton.Trim();        // Введенный пользователем пароль
 
             try
             {
-                var clientData = await DataBase.CheckPasswordAndOutDataClient(login);
+                var clientData = await DataBase.CheckPasswordAndOutDataClientAsync(login);
 
-                if (clientData.Login == null)
+                //await TryReg.TryLoginAuthAsync(login);
+                //TryReg.TryPasswordReg(password);
+
+                if (clientData.Password == null)
                 {
                     MessageBox.Show($"Вы ввели неверный логин.", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
@@ -45,31 +58,28 @@ namespace BankApplication
 
                 var currentClient = await Client.CreateClientAsync(clientData);
 
-                Session.CurrentClient = currentClient;                
+                Session.CurrentClient = currentClient;
 
                 MessageBox.Show($"Вы успешно авторизировались!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                ClientMenu clientMenu = new();
-                Hide();
-                clientMenu.Show();
+                //ClientMenu clientMenu = new();
+                //Hide();
+                //clientMenu.Show();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"{ex.Message}", "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
-        //--------------------[Кнопка "Назад"]---------------------//
-        private void BackAuthClick(object sender, EventArgs e)
+        #endregion
+
+        #region Назад (BackAuth)
+        private void BackAuth_Click(object sender, EventArgs e)
         {
             Hide();
             StartWindow window1 = new();
             window1.Show();
         }
-
-        //--------------------[Кнопка "Закрыть"]---------------------//
-        private void CloseAuth_Click(object sender, EventArgs e)
-        {
-            Application.Exit();
-        }
+        #endregion
     }
 }

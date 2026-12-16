@@ -97,7 +97,7 @@ namespace BankApplication
             get => cardNumber;
             init
             {
-                if (string.IsNullOrEmpty(value) || value.Length != 20) throw new ArgumentException($"Длина номера карты должна состоять из 20-ти символов.");
+                if (string.IsNullOrEmpty(value) || value.Length != 16) throw new ArgumentException($"Длина номера карты должна состоять из 16-ти символов.");
 
                 cardNumber = value;
             }
@@ -122,9 +122,6 @@ namespace BankApplication
         // Измененить Status
         internal virtual void SetStatus(CardStatus newStatus)
         {
-            if (newStatus == Status)
-                throw new ArgumentException("Ошибка: новый статус совпадает с текущим.");
-
             if (newStatus == CardStatus.Active)
                 Reason = null;
 
@@ -134,7 +131,9 @@ namespace BankApplication
         // Измененить Reason
         internal virtual void SetReason(string newReason)
         {
-            TryReg.TryString(newReason, 5, 100);
+            if (newReason != null)
+                TryReg.TryReason(newReason);
+
             Reason = newReason;
         }
 
@@ -493,9 +492,6 @@ namespace BankApplication
         // Измененить Status
         public virtual void SetStatus(AccountStatus newStatus)
         {
-            if (newStatus == Status)
-                throw new ArgumentException("Ошибка: новый статус совпадает с текущим.");
-
             if (newStatus == AccountStatus.Active)
                 Reason = null;
 
@@ -505,7 +501,9 @@ namespace BankApplication
         // Измененить Reason
         public virtual void SetReason(string newReason)
         {
-            TryReg.TryString(newReason, 5, 100);
+            if (newReason != null)
+                TryReg.TryReason(newReason);
+
             Reason = newReason;
         }
 

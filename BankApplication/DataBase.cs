@@ -399,7 +399,6 @@ namespace BankApplication
                 string paymentReason = readerPayment.IsDBNull(8) ? null : readerPayment.GetString(8);
                 DateTime openedAt = readerPayment.GetDateTime(9);
 
-                #region Счет карты
                 var payment = new PaymentAccountNaturalPerson
                 {
                     Id = idPayment,
@@ -415,7 +414,6 @@ namespace BankApplication
                 payment.SetReason(paymentReason);
                 payment.SetBalance(balance);
                 payment.SetFrozenBalance(frozenBalance);
-                #endregion
 
                 dictPayment[idPayment] = payment;
             }
@@ -423,9 +421,10 @@ namespace BankApplication
             return dictPayment;
         }
 
-        // ТУТ ОСТАНОВИЛСЯ
-        private async static Task<List<BankCard>> LoadDebitCardsAsync(MySqlConnection connection, MySqlTransaction transaction, int clientId, Dictionary<int, PaymentAccountNaturalPerson>)
+        private async static Task<List<BankCard>> LoadDebitCardsAsync(MySqlConnection connection, MySqlTransaction transaction, int clientId, Dictionary<int, PaymentAccountNaturalPerson> dictPayment)
         {
+            List<BankCard> debitCards = [];
+
             await using var cmdDebit = connection.CreateCommand();
 
             cmdDebit.Transaction = transaction;             // ТРАНЗАКЦИЯ ОБЯЗАТЕЛЬНО
@@ -435,48 +434,45 @@ namespace BankApplication
                     WHERE ClientId = @clientId";
             cmdDebit.Parameters.AddWithValue("clientId", clientId);
 
-            await using (var readerDebit = await cmdDebit.ExecuteReaderAsync())
+            await using var readerDebit = await cmdDebit.ExecuteReaderAsync();
+
+            while (await readerDebit.ReadAsync())
             {
-                while (await readerDebit.ReadAsync())
+                int idCard = readerDebit.GetInt32(0);
+                string cardNumber = readerDebit.GetString(1);
+                decimal balanceCashback = readerDebit.GetDecimal(2);
+                int isCashbackEnabled = readerDebit.GetInt32(3);
+                decimal minCashbackAmount = readerDebit.GetDecimal(4);
+                int cardStatus = readerDebit.GetInt32(5);
+                string cardReason = readerDebit.IsDBNull(6) ? null : readerDebit.GetString(6);
+                DateTime createAt = readerDebit.GetDateTime(7);
+                int paymentId = readerDebit.GetInt32(8);
+
+                var debitCard = new DebitCard
                 {
-                    int idCard = readerDebit.GetInt32(0);
-                    string cardNumber = readerDebit.GetString(1);
-                    decimal balanceCashback = readerDebit.GetDecimal(2);
-                    int isCashbackEnabled = readerDebit.GetInt32(3);
-                    decimal minCashbackAmount = readerDebit.GetDecimal(4);
-                    int cardStatus = readerDebit.GetInt32(5);
-                    string cardReason = readerDebit.IsDBNull(6) ? null : readerDebit.GetString(6);
-                    DateTime createAt = readerDebit.GetDateTime(7);
-                    int paymentId = readerDebit.GetInt32(8);
+                    Id = idCard,
+                    ClientId = clientId,
+                    CreateAt = createAt,
+                    PaymentAccountCard = dictPayment[paymentId],
+                    CardNumber = cardNumber
+                };
 
-                    #region Дебетовая карта
-                    var debitCard = new DebitCard
-                    {
-                        Id = idCard,
-                        ClientId = clientId,
-                        CreateAt = createAt,
-                        PaymentAccountCard = dictPayment[paymentId],
-                        CardNumber = cardNumber
-                    };
+                debitCard.SetStatus((CardStatus)cardStatus);
+                debitCard.SetReason(cardReason);
+                debitCard.SetMinCashbackAmount(minCashbackAmount);
+                debitCard.SetBalanceCashback(balanceCashback);
 
-                    debitCard.SetStatus((CardStatus)cardStatus);
-                    debitCard.SetReason(cardReason);
-                    debitCard.SetMinCashbackAmount(minCashbackAmount);
-                    debitCard.SetBalanceCashback(balanceCashback);
+                if (isCashbackEnabled == 1) debitCard.EnableCashback();
+                else debitCard.DisableCashback();
 
-                    if (isCashbackEnabled == 1) debitCard.EnableCashback();
-                    else debitCard.DisableCashback();
-                    #endregion
-
-                    cards.Add(debitCard);
-                }
+                debitCards.Add(debitCard);                
             }
+
+            return debitCards;
         }
 
-        public async static Task<StructFindCardsPaymentClient> FindCardsAndPaymentClient(int clientId)
-        {
-            List<PaymentAccountNaturalPerson> paymentAccounts = [];
-
+        public async static Task<StructFindCardsPaymentClient> FindCardsAndPaymentClientAsync(int clientId)
+        {            
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
 
             await using var connection = new MySqlConnection(builder.ConnectionString);
@@ -486,12 +482,13 @@ namespace BankApplication
 
             try
             {
-                var dictPayment = await LoadNaturalAccountsAsync(connection, transaction, clientId);
+                List<BankCard> cards = [];
 
-                
+                var dictPayment = await LoadNaturalAccountsAsync(connection, transaction, clientId);
+                cards.AddRange(await LoadDebitCardsAsync(connection, transaction, clientId, dictPayment));
 
                 var linkedId = cards.Select(c => c.PaymentAccountCard.Id).ToHashSet();
-                paymentAccounts = dictPayment.Values.Where(p => !linkedId.Contains(p.Id))?.ToList();
+                var paymentAccounts = dictPayment.Values.Where(p => !linkedId.Contains(p.Id))?.ToList();
 
                 var outData = new StructFindCardsPaymentClient
                 {
@@ -512,7 +509,7 @@ namespace BankApplication
 
 
         #region Проверка пароля (Авторизация)       
-        public async static Task<StructDataClientForAuth> CheckPasswordAndOutDataClient(string login)
+        public async static Task<StructDataClientForAuth> CheckPasswordAndOutDataClientAsync(string login)
         {
             var builder = new MySqlConnectionStringBuilder { Server = Server, UserID = UserID, Password = Password, Database = Database, AllowPublicKeyRetrieval = true };
 
@@ -714,10 +711,9 @@ namespace BankApplication
                         DateTime? closedAt = readerCatalog.IsDBNull(17) ? null : readerCatalog.GetDateTime(17);
                         int isCashbackAllowed = readerCatalog.GetInt32(18);
 
-                        var paymentAccount = new PaymentAccount(idPayment, clientId, accountNumber, bic, corAccount, balance,
-                                                                currency, frozenBalance, status, reason, openedAt, closedAt, isCashbackAllowed);
+                        //var paymentAccount = new PaymentAccount();
 
-                        payCatalog.Add(new PayCatalog(id, categories, keyDraw, name, paymentAccount, supportText));
+                        //payCatalog.Add(new PayCatalog(id, categories, keyDraw, name, paymentAccount, supportText));
                     }
                     else payCatalog.Add(new PayCatalog(id, categories, keyDraw, name, null, supportText));
                 }

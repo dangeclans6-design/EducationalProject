@@ -28,47 +28,27 @@
         /// </summary>
         private void InitializeComponent()
         {
-            LoginCloseButton = new ReaLTaiizor.Controls.DungeonButtonLeft();
             bigLabel1 = new ReaLTaiizor.Controls.BigLabel();
             bigLabel2 = new ReaLTaiizor.Controls.BigLabel();
-            back_auth = new ReaLTaiizor.Controls.CyberButton();
-            go_auth = new ReaLTaiizor.Controls.CyberButton();
+            GoAuth = new ReaLTaiizor.Controls.CyberButton();
             bigLabel3 = new ReaLTaiizor.Controls.BigLabel();
-            login_auth = new ReaLTaiizor.Controls.DungeonRichTextBox();
-            password_auth = new ReaLTaiizor.Controls.DungeonRichTextBox();
+            metroControlBox1 = new ReaLTaiizor.Controls.MetroControlBox();
             panel1 = new System.Windows.Forms.Panel();
+            password_auth = new ReaLTaiizor.Controls.CyberTextBox();
+            login_auth = new ReaLTaiizor.Controls.CyberTextBox();
+            BackAuth = new ReaLTaiizor.Controls.CyberButton();
+            panel1.SuspendLayout();
             SuspendLayout();
-            // 
-            // LoginCloseButton
-            // 
-            LoginCloseButton.BackColor = System.Drawing.Color.Transparent;
-            LoginCloseButton.BorderColor = System.Drawing.Color.FromArgb(180, 180, 180);
-            LoginCloseButton.Font = new System.Drawing.Font("Segoe UI", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 204);
-            LoginCloseButton.Image = null;
-            LoginCloseButton.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            LoginCloseButton.InactiveColorA = System.Drawing.Color.FromArgb(253, 252, 252);
-            LoginCloseButton.InactiveColorB = System.Drawing.Color.FromArgb(239, 237, 236);
-            LoginCloseButton.Location = new System.Drawing.Point(872, 3);
-            LoginCloseButton.Name = "LoginCloseButton";
-            LoginCloseButton.PressedColorA = System.Drawing.Color.FromArgb(226, 226, 226);
-            LoginCloseButton.PressedColorB = System.Drawing.Color.FromArgb(237, 237, 237);
-            LoginCloseButton.PressedContourColorA = System.Drawing.Color.FromArgb(167, 167, 167);
-            LoginCloseButton.PressedContourColorB = System.Drawing.Color.FromArgb(167, 167, 167);
-            LoginCloseButton.Size = new System.Drawing.Size(25, 25);
-            LoginCloseButton.TabIndex = 8;
-            LoginCloseButton.Text = "X";
-            LoginCloseButton.TextAlignment = System.Drawing.StringAlignment.Center;
-            LoginCloseButton.Click += CloseAuth_Click;
             // 
             // bigLabel1
             // 
             bigLabel1.AutoSize = true;
             bigLabel1.BackColor = System.Drawing.Color.Transparent;
-            bigLabel1.Font = new System.Drawing.Font("Segoe UI Semibold", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
+            bigLabel1.Font = new System.Drawing.Font("Segoe UI Semibold", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
             bigLabel1.ForeColor = System.Drawing.Color.Azure;
-            bigLabel1.Location = new System.Drawing.Point(41, 97);
+            bigLabel1.Location = new System.Drawing.Point(3, 97);
             bigLabel1.Name = "bigLabel1";
-            bigLabel1.Size = new System.Drawing.Size(283, 50);
+            bigLabel1.Size = new System.Drawing.Size(247, 45);
             bigLabel1.TabIndex = 5;
             bigLabel1.Text = "Введите логин:";
             // 
@@ -76,183 +56,244 @@
             // 
             bigLabel2.AutoSize = true;
             bigLabel2.BackColor = System.Drawing.Color.Transparent;
-            bigLabel2.Font = new System.Drawing.Font("Segoe UI Semibold", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
+            bigLabel2.Font = new System.Drawing.Font("Segoe UI Semibold", 24F, System.Drawing.FontStyle.Bold);
             bigLabel2.ForeColor = System.Drawing.Color.Azure;
-            bigLabel2.Location = new System.Drawing.Point(41, 169);
+            bigLabel2.Location = new System.Drawing.Point(3, 169);
             bigLabel2.Name = "bigLabel2";
-            bigLabel2.Size = new System.Drawing.Size(307, 50);
+            bigLabel2.Size = new System.Drawing.Size(268, 45);
             bigLabel2.TabIndex = 7;
             bigLabel2.Text = "Введите пароль:";
             // 
-            // back_auth
+            // GoAuth
             // 
-            back_auth.Alpha = 20;
-            back_auth.BackColor = System.Drawing.Color.Transparent;
-            back_auth.Background = true;
-            back_auth.Background_WidthPen = 4F;
-            back_auth.BackgroundPen = true;
-            back_auth.ColorBackground = System.Drawing.Color.Transparent;
-            back_auth.ColorBackground_1 = System.Drawing.Color.White;
-            back_auth.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            back_auth.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            back_auth.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            back_auth.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            back_auth.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            back_auth.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            back_auth.Effect_1 = true;
-            back_auth.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            back_auth.Effect_1_Transparency = 25;
-            back_auth.Effect_2 = true;
-            back_auth.Effect_2_ColorBackground = System.Drawing.Color.White;
-            back_auth.Effect_2_Transparency = 20;
-            back_auth.Font = new System.Drawing.Font("Segoe UI Semibold", 36F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
-            back_auth.ForeColor = System.Drawing.Color.Tan;
-            back_auth.Lighting = false;
-            back_auth.LinearGradient_Background = false;
-            back_auth.LinearGradientPen = false;
-            back_auth.Location = new System.Drawing.Point(71, 289);
-            back_auth.Name = "back_auth";
-            back_auth.PenWidth = 15;
-            back_auth.Rounding = true;
-            back_auth.RoundingInt = 20;
-            back_auth.Size = new System.Drawing.Size(241, 83);
-            back_auth.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            back_auth.TabIndex = 8;
-            back_auth.Tag = "Cyber";
-            back_auth.TextButton = "Назад";
-            back_auth.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            back_auth.Timer_Effect_1 = 5;
-            back_auth.Timer_RGB = 300;
-            back_auth.Click += BackAuthClick;
-            // 
-            // go_auth
-            // 
-            go_auth.Alpha = 20;
-            go_auth.BackColor = System.Drawing.Color.Transparent;
-            go_auth.Background = true;
-            go_auth.Background_WidthPen = 4F;
-            go_auth.BackgroundPen = true;
-            go_auth.ColorBackground = System.Drawing.Color.Transparent;
-            go_auth.ColorBackground_1 = System.Drawing.Color.White;
-            go_auth.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            go_auth.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            go_auth.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            go_auth.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            go_auth.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            go_auth.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            go_auth.Effect_1 = true;
-            go_auth.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            go_auth.Effect_1_Transparency = 25;
-            go_auth.Effect_2 = true;
-            go_auth.Effect_2_ColorBackground = System.Drawing.Color.White;
-            go_auth.Effect_2_Transparency = 20;
-            go_auth.Font = new System.Drawing.Font("Segoe UI Semibold", 36F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
-            go_auth.ForeColor = System.Drawing.Color.Tan;
-            go_auth.Lighting = false;
-            go_auth.LinearGradient_Background = false;
-            go_auth.LinearGradientPen = false;
-            go_auth.Location = new System.Drawing.Point(614, 289);
-            go_auth.Name = "go_auth";
-            go_auth.PenWidth = 15;
-            go_auth.Rounding = true;
-            go_auth.RoundingInt = 20;
-            go_auth.Size = new System.Drawing.Size(241, 83);
-            go_auth.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            go_auth.TabIndex = 9;
-            go_auth.Tag = "Cyber";
-            go_auth.TextButton = "Войти";
-            go_auth.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            go_auth.Timer_Effect_1 = 5;
-            go_auth.Timer_RGB = 300;
-            go_auth.Click += GoAuth_Click;
+            GoAuth.Alpha = 20;
+            GoAuth.BackColor = System.Drawing.Color.Transparent;
+            GoAuth.Background = true;
+            GoAuth.Background_WidthPen = 4F;
+            GoAuth.BackgroundPen = true;
+            GoAuth.ColorBackground = System.Drawing.Color.FromArgb(245, 130, 32);
+            GoAuth.ColorBackground_1 = System.Drawing.Color.White;
+            GoAuth.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
+            GoAuth.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
+            GoAuth.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
+            GoAuth.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
+            GoAuth.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
+            GoAuth.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
+            GoAuth.Effect_1 = true;
+            GoAuth.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
+            GoAuth.Effect_1_Transparency = 25;
+            GoAuth.Effect_2 = true;
+            GoAuth.Effect_2_ColorBackground = System.Drawing.Color.White;
+            GoAuth.Effect_2_Transparency = 20;
+            GoAuth.Font = new System.Drawing.Font("Segoe UI Semibold", 36F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
+            GoAuth.ForeColor = System.Drawing.Color.Black;
+            GoAuth.Lighting = false;
+            GoAuth.LinearGradient_Background = false;
+            GoAuth.LinearGradientPen = false;
+            GoAuth.Location = new System.Drawing.Point(633, 302);
+            GoAuth.Name = "GoAuth";
+            GoAuth.PenWidth = 15;
+            GoAuth.Rounding = true;
+            GoAuth.RoundingInt = 20;
+            GoAuth.Size = new System.Drawing.Size(241, 83);
+            GoAuth.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            GoAuth.TabIndex = 9;
+            GoAuth.Tag = "Cyber";
+            GoAuth.TextButton = "Войти";
+            GoAuth.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            GoAuth.Timer_Effect_1 = 5;
+            GoAuth.Timer_RGB = 300;
+            GoAuth.Click += GoAuth_Click;
             // 
             // bigLabel3
             // 
             bigLabel3.AutoSize = true;
             bigLabel3.BackColor = System.Drawing.Color.Transparent;
-            bigLabel3.Font = new System.Drawing.Font("Segoe UI", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0);
+            bigLabel3.Font = new System.Drawing.Font("Segoe UI Semibold", 27.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
             bigLabel3.ForeColor = System.Drawing.Color.Azure;
-            bigLabel3.Location = new System.Drawing.Point(332, 3);
+            bigLabel3.Location = new System.Drawing.Point(331, 0);
             bigLabel3.Name = "bigLabel3";
-            bigLabel3.Size = new System.Drawing.Size(260, 50);
+            bigLabel3.Size = new System.Drawing.Size(249, 50);
             bigLabel3.TabIndex = 11;
             bigLabel3.Text = "Авторизация";
             // 
-            // login_auth
+            // metroControlBox1
             // 
-            login_auth.AutoWordSelection = false;
-            login_auth.BackColor = System.Drawing.Color.Transparent;
-            login_auth.BorderColor = System.Drawing.Color.FromArgb(180, 180, 180);
-            login_auth.EdgeColor = System.Drawing.Color.White;
-            login_auth.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 204);
-            login_auth.ForeColor = System.Drawing.Color.Black;
-            login_auth.Location = new System.Drawing.Point(370, 111);
-            login_auth.Name = "login_auth";
-            login_auth.ReadOnly = false;
-            login_auth.Size = new System.Drawing.Size(485, 36);
-            login_auth.TabIndex = 84;
-            login_auth.TextBackColor = System.Drawing.Color.White;
-            login_auth.WordWrap = true;
-            // 
-            // password_auth
-            // 
-            password_auth.AutoWordSelection = false;
-            password_auth.BackColor = System.Drawing.Color.Transparent;
-            password_auth.BorderColor = System.Drawing.Color.FromArgb(180, 180, 180);
-            password_auth.EdgeColor = System.Drawing.Color.White;
-            password_auth.Font = new System.Drawing.Font("Tahoma", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 204);
-            password_auth.ForeColor = System.Drawing.Color.Black;
-            password_auth.Location = new System.Drawing.Point(370, 183);
-            password_auth.Name = "password_auth";
-            password_auth.ReadOnly = false;
-            password_auth.Size = new System.Drawing.Size(485, 36);
-            password_auth.TabIndex = 85;
-            password_auth.TextBackColor = System.Drawing.Color.White;
-            password_auth.WordWrap = true;
+            metroControlBox1.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            metroControlBox1.CloseHoverBackColor = System.Drawing.Color.FromArgb(183, 40, 40);
+            metroControlBox1.CloseHoverForeColor = System.Drawing.Color.White;
+            metroControlBox1.CloseNormalForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.DefaultLocation = ReaLTaiizor.Enum.Metro.LocationType.Normal;
+            metroControlBox1.DisabledForeColor = System.Drawing.Color.DimGray;
+            metroControlBox1.IsDerivedStyle = true;
+            metroControlBox1.Location = new System.Drawing.Point(800, -2);
+            metroControlBox1.MaximizeBox = true;
+            metroControlBox1.MaximizeHoverBackColor = System.Drawing.Color.FromArgb(238, 238, 238);
+            metroControlBox1.MaximizeHoverForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.MaximizeNormalForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.MinimizeBox = true;
+            metroControlBox1.MinimizeHoverBackColor = System.Drawing.Color.FromArgb(238, 238, 238);
+            metroControlBox1.MinimizeHoverForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.MinimizeNormalForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.Name = "metroControlBox1";
+            metroControlBox1.Size = new System.Drawing.Size(100, 25);
+            metroControlBox1.Style = ReaLTaiizor.Enum.Metro.Style.Light;
+            metroControlBox1.StyleManager = null;
+            metroControlBox1.TabIndex = 86;
+            metroControlBox1.Text = "metroControlBox1";
+            metroControlBox1.ThemeAuthor = "Taiizor";
+            metroControlBox1.ThemeName = "MetroLight";
             // 
             // panel1
             // 
-            panel1.BackColor = System.Drawing.Color.Tan;
-            panel1.Location = new System.Drawing.Point(-19, -4);
+            panel1.BackColor = System.Drawing.Color.FromArgb(20, 20, 20);
+            panel1.Controls.Add(password_auth);
+            panel1.Controls.Add(login_auth);
+            panel1.Controls.Add(bigLabel1);
+            panel1.Controls.Add(bigLabel2);
+            panel1.Controls.Add(bigLabel3);
+            panel1.Location = new System.Drawing.Point(1, 29);
             panel1.Name = "panel1";
-            panel1.Size = new System.Drawing.Size(54, 413);
-            panel1.TabIndex = 10;
+            panel1.Size = new System.Drawing.Size(899, 254);
+            panel1.TabIndex = 87;
+            // 
+            // password_auth
+            // 
+            password_auth.Alpha = 20;
+            password_auth.BackColor = System.Drawing.Color.Transparent;
+            password_auth.Background_WidthPen = 3F;
+            password_auth.BackgroundPen = true;
+            password_auth.ColorBackground = System.Drawing.Color.Black;
+            password_auth.ColorBackground_Pen = System.Drawing.Color.Black;
+            password_auth.ColorLighting = System.Drawing.Color.Black;
+            password_auth.ColorPen_1 = System.Drawing.Color.Black;
+            password_auth.ColorPen_2 = System.Drawing.Color.Black;
+            password_auth.CyberTextBoxStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
+            password_auth.Font = new System.Drawing.Font("Arial", 10F);
+            password_auth.ForeColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            password_auth.Lighting = false;
+            password_auth.LinearGradientPen = false;
+            password_auth.Location = new System.Drawing.Point(277, 174);
+            password_auth.Name = "password_auth";
+            password_auth.PenWidth = 15;
+            password_auth.RGB = false;
+            password_auth.Rounding = true;
+            password_auth.RoundingInt = 10;
+            password_auth.Size = new System.Drawing.Size(596, 40);
+            password_auth.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            password_auth.TabIndex = 89;
+            password_auth.Tag = "Cyber";
+            password_auth.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            password_auth.TextButton = "";
+            password_auth.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            password_auth.Timer_RGB = 300;
+            // 
+            // login_auth
+            // 
+            login_auth.Alpha = 20;
+            login_auth.Anchor = System.Windows.Forms.AnchorStyles.None;
+            login_auth.BackColor = System.Drawing.Color.Transparent;
+            login_auth.Background_WidthPen = 3F;
+            login_auth.BackgroundPen = true;
+            login_auth.ColorBackground = System.Drawing.Color.Black;
+            login_auth.ColorBackground_Pen = System.Drawing.Color.Black;
+            login_auth.ColorLighting = System.Drawing.Color.Black;
+            login_auth.ColorPen_1 = System.Drawing.Color.Black;
+            login_auth.ColorPen_2 = System.Drawing.Color.Black;
+            login_auth.CyberTextBoxStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
+            login_auth.Font = new System.Drawing.Font("Arial", 10F);
+            login_auth.ForeColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            login_auth.Lighting = false;
+            login_auth.LinearGradientPen = false;
+            login_auth.Location = new System.Drawing.Point(277, 102);
+            login_auth.Name = "login_auth";
+            login_auth.PenWidth = 15;
+            login_auth.RGB = false;
+            login_auth.Rounding = true;
+            login_auth.RoundingInt = 10;
+            login_auth.Size = new System.Drawing.Size(596, 40);
+            login_auth.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            login_auth.TabIndex = 88;
+            login_auth.Tag = "Cyber";
+            login_auth.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            login_auth.TextButton = "";
+            login_auth.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            login_auth.Timer_RGB = 300;
+            // 
+            // BackAuth
+            // 
+            BackAuth.Alpha = 20;
+            BackAuth.BackColor = System.Drawing.Color.Transparent;
+            BackAuth.Background = true;
+            BackAuth.Background_WidthPen = 4F;
+            BackAuth.BackgroundPen = true;
+            BackAuth.ColorBackground = System.Drawing.Color.FromArgb(245, 130, 32);
+            BackAuth.ColorBackground_1 = System.Drawing.Color.White;
+            BackAuth.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
+            BackAuth.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
+            BackAuth.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
+            BackAuth.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
+            BackAuth.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
+            BackAuth.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
+            BackAuth.Effect_1 = true;
+            BackAuth.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
+            BackAuth.Effect_1_Transparency = 25;
+            BackAuth.Effect_2 = true;
+            BackAuth.Effect_2_ColorBackground = System.Drawing.Color.White;
+            BackAuth.Effect_2_Transparency = 20;
+            BackAuth.Font = new System.Drawing.Font("Segoe UI Semibold", 36F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
+            BackAuth.ForeColor = System.Drawing.Color.Black;
+            BackAuth.Lighting = false;
+            BackAuth.LinearGradient_Background = false;
+            BackAuth.LinearGradientPen = false;
+            BackAuth.Location = new System.Drawing.Point(41, 302);
+            BackAuth.Name = "BackAuth";
+            BackAuth.PenWidth = 15;
+            BackAuth.Rounding = true;
+            BackAuth.RoundingInt = 20;
+            BackAuth.Size = new System.Drawing.Size(241, 83);
+            BackAuth.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            BackAuth.TabIndex = 87;
+            BackAuth.Tag = "Cyber";
+            BackAuth.TextButton = "Назад";
+            BackAuth.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            BackAuth.Timer_Effect_1 = 5;
+            BackAuth.Timer_RGB = 300;
             // 
             // Auth
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(10F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            BackColor = System.Drawing.Color.WhiteSmoke;
-            BackgroundColor = System.Drawing.Color.FromArgb(30, 30, 30);
+            BackColor = System.Drawing.SystemColors.ActiveBorder;
+            BackgroundColor = System.Drawing.Color.Black;
             ClientSize = new System.Drawing.Size(900, 400);
-            Controls.Add(password_auth);
-            Controls.Add(login_auth);
-            Controls.Add(bigLabel3);
+            Controls.Add(GoAuth);
+            Controls.Add(BackAuth);
             Controls.Add(panel1);
-            Controls.Add(back_auth);
-            Controls.Add(go_auth);
-            Controls.Add(LoginCloseButton);
-            Controls.Add(bigLabel2);
-            Controls.Add(bigLabel1);
+            Controls.Add(metroControlBox1);
             MaximumSize = new System.Drawing.Size(900, 400);
             MinimumSize = new System.Drawing.Size(900, 400);
             Name = "Auth";
-            Style = ReaLTaiizor.Enum.Metro.Style.Dark;
+            SmallLineColor1 = System.Drawing.Color.Transparent;
+            SmallLineColor2 = System.Drawing.Color.Transparent;
+            Style = ReaLTaiizor.Enum.Metro.Style.Custom;
             TextColor = System.Drawing.Color.White;
             ThemeName = "MetroDark";
+            panel1.ResumeLayout(false);
+            panel1.PerformLayout();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
-        private ReaLTaiizor.Controls.DungeonButtonLeft LoginCloseButton;
         private ReaLTaiizor.Controls.BigLabel bigLabel1;
         private ReaLTaiizor.Controls.BigLabel bigLabel2;
         private ReaLTaiizor.Controls.CyberButton back_auth;
-        private ReaLTaiizor.Controls.CyberButton go_auth;
+        private ReaLTaiizor.Controls.CyberButton GoAuth;
         private ReaLTaiizor.Controls.BigLabel bigLabel3;
-        private ReaLTaiizor.Controls.DungeonRichTextBox login_auth;
-        private ReaLTaiizor.Controls.DungeonRichTextBox password_auth;
+        private ReaLTaiizor.Controls.MetroControlBox metroControlBox1;
         private System.Windows.Forms.Panel panel1;
+        private ReaLTaiizor.Controls.CyberButton BackAuth;
+        private ReaLTaiizor.Controls.CyberTextBox password_auth;
+        private ReaLTaiizor.Controls.CyberTextBox login_auth;
     }
 }

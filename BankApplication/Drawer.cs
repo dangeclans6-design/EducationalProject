@@ -12,7 +12,7 @@ namespace BankApplication
     {
         public static GraphicsPath RoundedRectalgle(Rectangle rect, float RoundSize)
         {
-            GraphicsPath gp = new GraphicsPath();
+            GraphicsPath gp = new();
 
             gp.AddArc(rect.X, rect.Y, RoundSize, RoundSize, 180, 90);
             gp.AddArc(rect.X + rect.Width - RoundSize, rect.Y, RoundSize, RoundSize, 270, 90);

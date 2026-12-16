@@ -41,8 +41,6 @@
             UpdatePageClientMenu = new ReaLTaiizor.Controls.CyberButton();
             OpenRequestButton = new ReaLTaiizor.Controls.CyberButton();
             AccountSettingsButton = new ReaLTaiizor.Controls.CyberButton();
-            PanelCards = new ReaLTaiizor.Controls.Panel();
-            PanelPayment = new ReaLTaiizor.Controls.Panel();
             MyCardsButton = new ReaLTaiizor.Controls.CyberButton();
             MyPaymentAccountButton = new ReaLTaiizor.Controls.CyberButton();
             spaceSeparatorHorizontal1 = new ReaLTaiizor.Controls.SpaceSeparatorHorizontal();
@@ -455,34 +453,6 @@
             AccountSettingsButton.Timer_RGB = 300;
             AccountSettingsButton.Click += AccountSettingsButton_Click;
             // 
-            // PanelCards
-            // 
-            PanelCards.AutoScroll = true;
-            PanelCards.BackColor = System.Drawing.Color.FromArgb(30, 30, 30);
-            PanelCards.EdgeColor = System.Drawing.Color.FromArgb(30, 30, 30);
-            PanelCards.Location = new System.Drawing.Point(282, 193);
-            PanelCards.Name = "PanelCards";
-            PanelCards.Padding = new System.Windows.Forms.Padding(5);
-            PanelCards.Size = new System.Drawing.Size(556, 375);
-            PanelCards.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            PanelCards.TabIndex = 45;
-            PanelCards.Tag = "30; 30; 30";
-            PanelCards.Text = "panel2";
-            // 
-            // PanelPayment
-            // 
-            PanelPayment.AutoScroll = true;
-            PanelPayment.BackColor = System.Drawing.Color.FromArgb(30, 30, 30);
-            PanelPayment.EdgeColor = System.Drawing.Color.FromArgb(30, 30, 30);
-            PanelPayment.Location = new System.Drawing.Point(282, 193);
-            PanelPayment.Name = "PanelPayment";
-            PanelPayment.Padding = new System.Windows.Forms.Padding(5);
-            PanelPayment.Size = new System.Drawing.Size(556, 375);
-            PanelPayment.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            PanelPayment.TabIndex = 46;
-            PanelPayment.Tag = "30; 30; 30";
-            PanelPayment.Text = "panel2";
-            // 
             // MyCardsButton
             // 
             MyCardsButton.Alpha = 20;
@@ -583,12 +553,10 @@
             AutoScaleDimensions = new System.Drawing.SizeF(10F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackgroundColor = System.Drawing.Color.FromArgb(30, 30, 30);
-            ClientSize = new System.Drawing.Size(875, 586);
+            ClientSize = new System.Drawing.Size(1329, 823);
             Controls.Add(spaceSeparatorHorizontal1);
             Controls.Add(MyPaymentAccountButton);
             Controls.Add(MyCardsButton);
-            Controls.Add(PanelPayment);
-            Controls.Add(PanelCards);
             Controls.Add(AccountSettingsButton);
             Controls.Add(OpenRequestButton);
             Controls.Add(UpdatePageClientMenu);
@@ -626,8 +594,6 @@
         private ReaLTaiizor.Controls.CyberButton UpdatePageClientMenu;
         private ReaLTaiizor.Controls.CyberButton OpenRequestButton;
         private ReaLTaiizor.Controls.CyberButton AccountSettingsButton;
-        private ReaLTaiizor.Controls.Panel PanelCards;
-        private ReaLTaiizor.Controls.Panel PanelPayment;
         private ReaLTaiizor.Controls.CyberButton MyCardsButton;
         private ReaLTaiizor.Controls.CyberButton MyPaymentAccountButton;
         private ReaLTaiizor.Controls.SpaceSeparatorHorizontal spaceSeparatorHorizontal1;

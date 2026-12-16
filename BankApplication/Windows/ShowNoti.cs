@@ -11,19 +11,10 @@ namespace BankApplication.Windows
 {
     public partial class ShowNoti : MetroForm
     {
-        readonly int index;
-        readonly Notifications currentNoti;
-        public ShowNoti(int index, Notifications currentNoti)
+        public ShowNoti()
         {
             InitializeComponent();
             DoubleBuffered = true;
-
-            this.index = index;
-            this.currentNoti = currentNoti;
-
-            MainLabel.Text = currentNoti.Title;
-            Comment.Text = currentNoti.Message;
-            DateAnswer.Text = $"{currentNoti.CreateAt}";
         }
 
         //--------------------[Кнопка "Закрыть"]--------------------//

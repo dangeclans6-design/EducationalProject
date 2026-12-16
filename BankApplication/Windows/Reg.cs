@@ -120,7 +120,7 @@ namespace BankApplication
 
             try
             {
-                await TryReg.TryLoginReg(login);                            // Проверка логина
+                await TryReg.TryLoginRegAsync(login);                            // Проверка логина
                 TryReg.TryPasswordReg(password);                            // Проверка пароля
                 TryReg.TryNameReg(name1);                                   // Проверка Имени
                 TryReg.TryNameReg(name2);                                   // Проверка Фамилии

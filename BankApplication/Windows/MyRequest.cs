@@ -14,7 +14,7 @@ namespace BankApplication
     public partial class MyRequest : MetroForm
     {
 
-        public MyRequest(int index, RequestAdmin currentMyRequest)
+        public MyRequest()
         {
             InitializeComponent();
             DoubleBuffered = true;

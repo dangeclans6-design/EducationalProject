@@ -10,158 +10,7 @@ using System.Windows.Forms;
 using static BankApplication.DataBase;
 
 namespace BankApplication
-{
-    public class Client
-    {
-        public int Id { get; init; }
-        public ClientType ClientType { get; init; }
-        public string Login { get; private set; }
-        public string Password { get; private set; }
-        public string Name1 { get; private set; }
-        public string Name2 { get; private set; }
-        public string Name3 { get; private set; }
-        public string DateBirth { get; private set; }
-        public string NumberPhone { get; private set; }
-        public string Mail { get; private set; }
-        public DateTime CreateAt { get; init; }
-
-        public List<BankCard> Cards { get; internal set; }
-        public List<PaymentAccountNaturalPerson> PaymentAccounts { get; internal set; }
-
-        private Client() { } // Защита чтобы никто не мог создать пустого клиента (в обход)
-
-        public static async Task<Client> CreateClientAsync(StructDataClientForAuth dataClient)
-        {
-            var find = await FindCardsAndPaymentClient(dataClient.Id);
-
-            return new Client
-            {
-                Id = dataClient.Id,
-                ClientType = (ClientType)dataClient.ClientType,
-                Login = dataClient.Login,
-                Password = dataClient.Password,
-                Name1 = dataClient.Name1,
-                Name2 = dataClient.Name2,
-                Name3 = dataClient.Name3,
-                DateBirth = dataClient.DateBirth,
-                NumberPhone = dataClient.NumberPhone,
-                Mail = dataClient.Mail,
-                CreateAt = dataClient.CreateAt,
-                Cards = find.Cards,
-                PaymentAccounts = find.PaymentAccounts
-            };
-        }
-
-        public async Task RefreshCardsAndAccountsAsync()
-        {
-            var find = await FindCardsAndPaymentClient(Id);
-            Cards = find.Cards;
-            PaymentAccounts = find.PaymentAccounts;
-        }
-
-        public async Task<StructChangeDataClient> PrepareChangeDataClient(string newData, EnumChangeDataClient type)
-        {
-            if (type == EnumChangeDataClient.Login)
-            {
-                await TryReg.TryLoginReg(newData);
-
-                #region Объект возврата
-                var outStruct = new StructChangeDataClient
-                {
-                    IdClient = Id,
-                    CurrentLogin = Login,
-                    NewLogin = newData,
-                    CurrentPassword = Password,
-                    NewPassword = Password,
-                    CurrentMail = Mail,
-                    NewMail = Mail
-                };
-                #endregion
-
-                return outStruct;
-            }
-            else if (type == EnumChangeDataClient.Password)
-            {
-                TryReg.TryPasswordReg(newData);
-
-                #region Объект возврата
-                var outStruct = new StructChangeDataClient
-                {
-                    IdClient = Id,
-                    CurrentLogin = Login,
-                    NewLogin = Login,
-                    CurrentPassword = Password,
-                    NewPassword = newData,
-                    CurrentMail = Mail,
-                    NewMail = Mail
-                };
-                #endregion
-
-                return outStruct;
-            }
-            else
-            {
-                await TryReg.TryMailReg(newData);
-
-                #region Объект возврата
-                var outStruct = new StructChangeDataClient
-                {
-                    IdClient = Id,
-                    CurrentLogin = Login,
-                    NewLogin = Login,
-                    CurrentPassword = Password,
-                    NewPassword = Password,
-                    CurrentMail = Mail,
-                    NewMail = newData
-                };
-                #endregion
-
-                return outStruct;
-            }
-        }
-        public async Task ChangeDataClient(StructChangeDataClient preview)
-        {
-            bool IsDbUpdate = await DataBase.ChangeDataClient(preview);
-
-            if (!IsDbUpdate)
-                throw new Exception("Что-то пошло не так при изменении личных данных. Повторите пропытку позже или обратитесь в поддержку.");
-
-            Login = preview.NewLogin;
-            Password = preview.NewPassword;
-            Mail = preview.NewMail;
-        }
-
-    }
-
-    public class Admin
-    {
-        public int Id { get; set; }
-        public string Login { get; set; }
-        public string Password { get; set; }
-        public string SecureCode { get; set; }
-        public int Status { get; set; }
-
-        // Методы
-        //----------------------[Принять запрос]------------------------//
-        public async Task ApplyRequest(int idRequest, int indexRequest)
-        {
-
-        }
-
-        //----------------------[Ответить на запрос]------------------------//
-        public async Task AnswerRequest(int clientId, int idRequest, string answer, string comment, int indexMyRequest,
-            int typeRequest, decimal newDeposit, int idCard, string typeCard, string newCardNumber, string cardNumber)
-        {
-            
-        }
-    }
-
-    public static class Session
-    {
-        public static Client CurrentClient { get; set; }
-        public static Admin CurrentAdmin { get; set; }
-    }
-
+{    
     #region Проверка введенных данных
     internal class TryReg
     {
@@ -178,37 +27,45 @@ namespace BankApplication
             }
         }
 
-        #region Логин (Login)
-        public async static Task TryLoginReg(string login)
+        #region Логин регистрация (Login)
+        public async static Task TryLoginRegAsync(string login)
         {
-            // Проверка на пустое поле
             if (string.IsNullOrWhiteSpace(login)) throw new Exception("Поле логина не может быть пустым!");
 
-            // Провенрка на длинну
             if (login.Length < 4 || login.Length > 12) throw new Exception("Длина логина должна быть не менее 4 и не более 12 символов!");
 
-            // Проверка на допустимые символы
             foreach (char symb in login)
             {
                 if (char.IsLetterOrDigit(symb)) continue;
                 else throw new Exception("Недопустимые символы в поле логина!");
             }
 
-            // Проверка есть ли пользователь с таким логином в БД
-            if (await DataBase.CheckLoginForReg(login)) throw new Exception("Пользователь с таким логином уже существует!");
+            if (await CheckLoginForReg(login)) throw new Exception("Пользователь с таким логином уже существует!");
+        }
+        #endregion
+
+        #region Логин авторизация (Login)
+        public async static Task TryLoginAuthAsync(string login)
+        {
+            if (string.IsNullOrWhiteSpace(login)) throw new Exception("Поле логина не может быть пустым!");
+
+            if (login.Length < 4 || login.Length > 12) throw new Exception("Длина логина должна быть не менее 4 и не более 12 символов!");
+
+            foreach (char symb in login)
+            {
+                if (char.IsLetterOrDigit(symb)) continue;
+                else throw new Exception("Недопустимые символы в поле логина!");
+            }
         }
         #endregion
 
         #region Пароль (Password)
         public static void TryPasswordReg(string password)
         {
-            // Проверка на пустое поле
             if (string.IsNullOrWhiteSpace(password)) throw new Exception("Поле пароля не может быть пустым!");
 
-            // Провенрка на длинну
             if (password.Length < 6 || password.Length > 18) throw new Exception("Длина пароля должна быть не менее 6 и не более 18 символов!");
 
-            // Проверка на допустимые символы
             foreach (char symb in password)
             {
                 if (char.IsLetterOrDigit(symb) | (symb == '-') | (symb == '_') | (symb == '.') | (symb == '!') | (symb == '+')) continue;
@@ -327,6 +184,22 @@ namespace BankApplication
 
             if (text.Length < minCount || text.Length > maxCount)
                 throw new ArgumentOutOfRangeException($"Длина сообщения должна быть не менее {minCount} и не более {maxCount} символов!");
+        }
+        #endregion
+
+        #region Reason
+        public static void TryReason(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) throw new Exception("Поле не может быть пустым!");
+
+            foreach (char symb in text)
+            {
+                if (char.IsLetterOrDigit(symb) || char.IsWhiteSpace(symb) || char.IsControl(symb) || (symb == '-') || (symb == ',') || (symb == ':') || (symb == '_') || (symb == '.') || (symb == '!') || (symb == '+') || (symb == ' ')) continue;
+                else throw new Exception($"Недопустимый символ: '{symb}'.");
+            }
+
+            if (text.Length < 5 || text.Length > 100)
+                throw new Exception($"Длина сообщения должна быть не менее 5 и не более 100 символов!");
         }
         #endregion
 

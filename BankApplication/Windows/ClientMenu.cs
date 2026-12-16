@@ -130,21 +130,6 @@ namespace BankApplication
             }
         }
 
-        #region Нажатие на уведомление
-        private void NotificationsList_Click(object sender, EventArgs e)
-        {
-            // Распознаем, какая именно кнопка вызвала это событие
-            var clickedButton = (Control)sender;
-
-            // Достаем из её свойства Tag данные запроса (i-тый элемент в списке), который мы туда положили в цикле
-            var (index, currentNoti) = ((int, Notifications))clickedButton.Tag;
-
-            ShowNoti notification = new(index, currentNoti);
-
-            notification.ShowDialog();
-        }
-        #endregion
-
         #region Обновление спика карт / счетов UpdateList()
         private void UpdateList()
         {
