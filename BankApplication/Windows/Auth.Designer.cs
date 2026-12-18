@@ -74,7 +74,7 @@
             GoAuth.ColorBackground = System.Drawing.Color.FromArgb(245, 130, 32);
             GoAuth.ColorBackground_1 = System.Drawing.Color.White;
             GoAuth.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            GoAuth.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
+            GoAuth.ColorBackground_Pen = System.Drawing.Color.FromArgb(245, 130, 32);
             GoAuth.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
             GoAuth.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
             GoAuth.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
@@ -230,7 +230,7 @@
             BackAuth.ColorBackground = System.Drawing.Color.FromArgb(245, 130, 32);
             BackAuth.ColorBackground_1 = System.Drawing.Color.White;
             BackAuth.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            BackAuth.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
+            BackAuth.ColorBackground_Pen = System.Drawing.Color.FromArgb(245, 130, 32);
             BackAuth.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
             BackAuth.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
             BackAuth.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);

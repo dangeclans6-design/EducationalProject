@@ -1,4 +1,6 @@
-﻿namespace BankApplication
+﻿using static System.Net.Mime.MediaTypeNames;
+
+namespace BankApplication
 {
     partial class ClientMenu
     {
@@ -29,21 +31,19 @@
         private void InitializeComponent()
         {
             bigLabel3 = new ReaLTaiizor.Controls.BigLabel();
-            CloseButton = new ReaLTaiizor.Controls.DungeonButtonLeft();
-            ExitButton = new ReaLTaiizor.Controls.CyberButton();
-            panel1 = new System.Windows.Forms.Panel();
-            MyCardButton = new ReaLTaiizor.Controls.CyberButton();
-            spaceSeparatorVertical1 = new ReaLTaiizor.Controls.SpaceSeparatorVertical();
-            cyberButton1 = new ReaLTaiizor.Controls.CyberButton();
             metroListBox1 = new ReaLTaiizor.Controls.MetroListBox();
-            cyberButton8 = new ReaLTaiizor.Controls.CyberButton();
-            NotificationsButton = new ReaLTaiizor.Controls.CyberButton();
-            UpdatePageClientMenu = new ReaLTaiizor.Controls.CyberButton();
-            OpenRequestButton = new ReaLTaiizor.Controls.CyberButton();
-            AccountSettingsButton = new ReaLTaiizor.Controls.CyberButton();
-            MyCardsButton = new ReaLTaiizor.Controls.CyberButton();
-            MyPaymentAccountButton = new ReaLTaiizor.Controls.CyberButton();
-            spaceSeparatorHorizontal1 = new ReaLTaiizor.Controls.SpaceSeparatorHorizontal();
+            metroControlBox1 = new ReaLTaiizor.Controls.MetroControlBox();
+            cyberGroupBox1 = new ReaLTaiizor.Controls.CyberGroupBox();
+            customFlatButton1 = new CustomFlatButton();
+            nightButton1 = new ReaLTaiizor.Controls.NightButton();
+            bigLabel1 = new ReaLTaiizor.Controls.BigLabel();
+            cyberGroupBox2 = new ReaLTaiizor.Controls.CyberGroupBox();
+            FinancialButton = new ReaLTaiizor.Controls.NightButton();
+            AccountSettingsButton = new ReaLTaiizor.Controls.NightButton();
+            InformationButton = new ReaLTaiizor.Controls.NightButton();
+            ExitButton = new ReaLTaiizor.Controls.NightButton();
+            cyberGroupBox1.SuspendLayout();
+            cyberGroupBox2.SuspendLayout();
             SuspendLayout();
             // 
             // bigLabel3
@@ -52,175 +52,11 @@
             bigLabel3.BackColor = System.Drawing.Color.Transparent;
             bigLabel3.Font = new System.Drawing.Font("Segoe UI", 36F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
             bigLabel3.ForeColor = System.Drawing.Color.Azure;
-            bigLabel3.Location = new System.Drawing.Point(347, -3);
+            bigLabel3.Location = new System.Drawing.Point(15, 28);
             bigLabel3.Name = "bigLabel3";
-            bigLabel3.Size = new System.Drawing.Size(403, 65);
+            bigLabel3.Size = new System.Drawing.Size(141, 65);
             bigLabel3.TabIndex = 12;
-            bigLabel3.Text = "BankApplication";
-            // 
-            // CloseButton
-            // 
-            CloseButton.BackColor = System.Drawing.Color.Transparent;
-            CloseButton.BorderColor = System.Drawing.Color.FromArgb(180, 180, 180);
-            CloseButton.Font = new System.Drawing.Font("Segoe UI", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 204);
-            CloseButton.Image = null;
-            CloseButton.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            CloseButton.InactiveColorA = System.Drawing.Color.FromArgb(253, 252, 252);
-            CloseButton.InactiveColorB = System.Drawing.Color.FromArgb(239, 237, 236);
-            CloseButton.Location = new System.Drawing.Point(844, 10);
-            CloseButton.Name = "CloseButton";
-            CloseButton.PressedColorA = System.Drawing.Color.FromArgb(226, 226, 226);
-            CloseButton.PressedColorB = System.Drawing.Color.FromArgb(237, 237, 237);
-            CloseButton.PressedContourColorA = System.Drawing.Color.FromArgb(167, 167, 167);
-            CloseButton.PressedContourColorB = System.Drawing.Color.FromArgb(167, 167, 167);
-            CloseButton.Size = new System.Drawing.Size(25, 25);
-            CloseButton.TabIndex = 14;
-            CloseButton.Text = "X";
-            CloseButton.TextAlignment = System.Drawing.StringAlignment.Center;
-            CloseButton.Click += CloseButton_Click;
-            // 
-            // ExitButton
-            // 
-            ExitButton.Alpha = 20;
-            ExitButton.AutoValidate = System.Windows.Forms.AutoValidate.EnableAllowFocusChange;
-            ExitButton.BackColor = System.Drawing.Color.Transparent;
-            ExitButton.Background = true;
-            ExitButton.Background_WidthPen = 4F;
-            ExitButton.BackgroundPen = true;
-            ExitButton.ColorBackground = System.Drawing.Color.Transparent;
-            ExitButton.ColorBackground_1 = System.Drawing.Color.White;
-            ExitButton.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            ExitButton.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            ExitButton.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            ExitButton.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            ExitButton.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            ExitButton.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            ExitButton.Effect_1 = true;
-            ExitButton.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            ExitButton.Effect_1_Transparency = 25;
-            ExitButton.Effect_2 = true;
-            ExitButton.Effect_2_ColorBackground = System.Drawing.Color.White;
-            ExitButton.Effect_2_Transparency = 20;
-            ExitButton.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            ExitButton.ForeColor = System.Drawing.Color.Tan;
-            ExitButton.Lighting = false;
-            ExitButton.LinearGradient_Background = false;
-            ExitButton.LinearGradientPen = false;
-            ExitButton.Location = new System.Drawing.Point(54, 503);
-            ExitButton.Name = "ExitButton";
-            ExitButton.PenWidth = 15;
-            ExitButton.Rounding = true;
-            ExitButton.RoundingInt = 20;
-            ExitButton.Size = new System.Drawing.Size(177, 65);
-            ExitButton.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            ExitButton.TabIndex = 15;
-            ExitButton.Tag = "Cyber";
-            ExitButton.TextButton = "Выйти";
-            ExitButton.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            ExitButton.Timer_Effect_1 = 5;
-            ExitButton.Timer_RGB = 300;
-            // 
-            // panel1
-            // 
-            panel1.BackColor = System.Drawing.Color.Tan;
-            panel1.ForeColor = System.Drawing.Color.LightGray;
-            panel1.Location = new System.Drawing.Point(-7, -3);
-            panel1.Name = "panel1";
-            panel1.Size = new System.Drawing.Size(55, 618);
-            panel1.TabIndex = 16;
-            // 
-            // MyCardButton
-            // 
-            MyCardButton.Alpha = 20;
-            MyCardButton.BackColor = System.Drawing.Color.Transparent;
-            MyCardButton.Background = true;
-            MyCardButton.Background_WidthPen = 4F;
-            MyCardButton.BackgroundPen = true;
-            MyCardButton.ColorBackground = System.Drawing.Color.Transparent;
-            MyCardButton.ColorBackground_1 = System.Drawing.Color.White;
-            MyCardButton.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            MyCardButton.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            MyCardButton.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            MyCardButton.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            MyCardButton.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            MyCardButton.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            MyCardButton.Effect_1 = true;
-            MyCardButton.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            MyCardButton.Effect_1_Transparency = 25;
-            MyCardButton.Effect_2 = true;
-            MyCardButton.Effect_2_ColorBackground = System.Drawing.Color.White;
-            MyCardButton.Effect_2_Transparency = 20;
-            MyCardButton.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            MyCardButton.ForeColor = System.Drawing.Color.Tan;
-            MyCardButton.Lighting = false;
-            MyCardButton.LinearGradient_Background = false;
-            MyCardButton.LinearGradientPen = false;
-            MyCardButton.Location = new System.Drawing.Point(54, 10);
-            MyCardButton.Name = "MyCardButton";
-            MyCardButton.PenWidth = 15;
-            MyCardButton.Rounding = true;
-            MyCardButton.RoundingInt = 20;
-            MyCardButton.Size = new System.Drawing.Size(177, 65);
-            MyCardButton.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            MyCardButton.TabIndex = 17;
-            MyCardButton.Tag = "Cyber";
-            MyCardButton.TextButton = "Финансы";
-            MyCardButton.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            MyCardButton.Timer_Effect_1 = 5;
-            MyCardButton.Timer_RGB = 300;
-            // 
-            // spaceSeparatorVertical1
-            // 
-            spaceSeparatorVertical1.Customization = "Kioq/yoqKv8jIyP/Kioq/w==";
-            spaceSeparatorVertical1.Font = new System.Drawing.Font("Verdana", 8F);
-            spaceSeparatorVertical1.Image = null;
-            spaceSeparatorVertical1.Location = new System.Drawing.Point(251, 38);
-            spaceSeparatorVertical1.Name = "spaceSeparatorVertical1";
-            spaceSeparatorVertical1.NoRounding = false;
-            spaceSeparatorVertical1.Size = new System.Drawing.Size(4, 500);
-            spaceSeparatorVertical1.TabIndex = 20;
-            spaceSeparatorVertical1.Text = "spaceSeparatorVertical1";
-            spaceSeparatorVertical1.Transparent = false;
-            // 
-            // cyberButton1
-            // 
-            cyberButton1.Alpha = 20;
-            cyberButton1.BackColor = System.Drawing.Color.Transparent;
-            cyberButton1.Background = true;
-            cyberButton1.Background_WidthPen = 4F;
-            cyberButton1.BackgroundPen = true;
-            cyberButton1.ColorBackground = System.Drawing.Color.Transparent;
-            cyberButton1.ColorBackground_1 = System.Drawing.Color.White;
-            cyberButton1.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            cyberButton1.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            cyberButton1.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            cyberButton1.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            cyberButton1.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            cyberButton1.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            cyberButton1.Effect_1 = true;
-            cyberButton1.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            cyberButton1.Effect_1_Transparency = 25;
-            cyberButton1.Effect_2 = true;
-            cyberButton1.Effect_2_ColorBackground = System.Drawing.Color.White;
-            cyberButton1.Effect_2_Transparency = 20;
-            cyberButton1.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            cyberButton1.ForeColor = System.Drawing.Color.Tan;
-            cyberButton1.Lighting = false;
-            cyberButton1.LinearGradient_Background = false;
-            cyberButton1.LinearGradientPen = false;
-            cyberButton1.Location = new System.Drawing.Point(54, 91);
-            cyberButton1.Name = "cyberButton1";
-            cyberButton1.PenWidth = 15;
-            cyberButton1.Rounding = true;
-            cyberButton1.RoundingInt = 20;
-            cyberButton1.Size = new System.Drawing.Size(177, 65);
-            cyberButton1.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            cyberButton1.TabIndex = 23;
-            cyberButton1.Tag = "Cyber";
-            cyberButton1.TextButton = "Инфо";
-            cyberButton1.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            cyberButton1.Timer_Effect_1 = 5;
-            cyberButton1.Timer_RGB = 300;
+            bigLabel3.Text = "Bank";
             // 
             // metroListBox1
             // 
@@ -251,351 +87,278 @@
             metroListBox1.ThemeAuthor = "Taiizor";
             metroListBox1.ThemeName = "MetroLight";
             // 
-            // cyberButton8
+            // metroControlBox1
             // 
-            cyberButton8.Alpha = 20;
-            cyberButton8.BackColor = System.Drawing.Color.Transparent;
-            cyberButton8.Background = true;
-            cyberButton8.Background_WidthPen = 4F;
-            cyberButton8.BackgroundPen = true;
-            cyberButton8.ColorBackground = System.Drawing.Color.Transparent;
-            cyberButton8.ColorBackground_1 = System.Drawing.Color.White;
-            cyberButton8.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            cyberButton8.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            cyberButton8.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            cyberButton8.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            cyberButton8.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            cyberButton8.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            cyberButton8.Effect_1 = true;
-            cyberButton8.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            cyberButton8.Effect_1_Transparency = 25;
-            cyberButton8.Effect_2 = true;
-            cyberButton8.Effect_2_ColorBackground = System.Drawing.Color.White;
-            cyberButton8.Effect_2_Transparency = 20;
-            cyberButton8.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            cyberButton8.ForeColor = System.Drawing.Color.Tan;
-            cyberButton8.Lighting = false;
-            cyberButton8.LinearGradient_Background = false;
-            cyberButton8.LinearGradientPen = false;
-            cyberButton8.Location = new System.Drawing.Point(54, 173);
-            cyberButton8.Name = "cyberButton8";
-            cyberButton8.PenWidth = 15;
-            cyberButton8.Rounding = true;
-            cyberButton8.RoundingInt = 20;
-            cyberButton8.Size = new System.Drawing.Size(177, 65);
-            cyberButton8.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            cyberButton8.TabIndex = 38;
-            cyberButton8.Tag = "Cyber";
-            cyberButton8.TextButton = "Отправить жалобу";
-            cyberButton8.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            cyberButton8.Timer_Effect_1 = 5;
-            cyberButton8.Timer_RGB = 300;
+            metroControlBox1.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            metroControlBox1.CloseHoverBackColor = System.Drawing.Color.FromArgb(183, 40, 40);
+            metroControlBox1.CloseHoverForeColor = System.Drawing.Color.White;
+            metroControlBox1.CloseNormalForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.DefaultLocation = ReaLTaiizor.Enum.Metro.LocationType.Normal;
+            metroControlBox1.DisabledForeColor = System.Drawing.Color.DimGray;
+            metroControlBox1.IsDerivedStyle = true;
+            metroControlBox1.Location = new System.Drawing.Point(1199, -3);
+            metroControlBox1.MaximizeBox = true;
+            metroControlBox1.MaximizeHoverBackColor = System.Drawing.Color.FromArgb(238, 238, 238);
+            metroControlBox1.MaximizeHoverForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.MaximizeNormalForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.MinimizeBox = true;
+            metroControlBox1.MinimizeHoverBackColor = System.Drawing.Color.FromArgb(238, 238, 238);
+            metroControlBox1.MinimizeHoverForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.MinimizeNormalForeColor = System.Drawing.Color.Gray;
+            metroControlBox1.Name = "metroControlBox1";
+            metroControlBox1.Size = new System.Drawing.Size(100, 25);
+            metroControlBox1.Style = ReaLTaiizor.Enum.Metro.Style.Light;
+            metroControlBox1.StyleManager = null;
+            metroControlBox1.TabIndex = 87;
+            metroControlBox1.Text = "metroControlBox1";
+            metroControlBox1.ThemeAuthor = "Taiizor";
+            metroControlBox1.ThemeName = "MetroLight";
             // 
-            // NotificationsButton
+            // cyberGroupBox1
             // 
-            NotificationsButton.Alpha = 20;
-            NotificationsButton.BackColor = System.Drawing.Color.Transparent;
-            NotificationsButton.Background = true;
-            NotificationsButton.Background_WidthPen = 4F;
-            NotificationsButton.BackgroundPen = true;
-            NotificationsButton.ColorBackground = System.Drawing.Color.Transparent;
-            NotificationsButton.ColorBackground_1 = System.Drawing.Color.White;
-            NotificationsButton.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            NotificationsButton.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            NotificationsButton.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            NotificationsButton.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            NotificationsButton.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            NotificationsButton.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            NotificationsButton.Effect_1 = true;
-            NotificationsButton.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            NotificationsButton.Effect_1_Transparency = 25;
-            NotificationsButton.Effect_2 = true;
-            NotificationsButton.Effect_2_ColorBackground = System.Drawing.Color.White;
-            NotificationsButton.Effect_2_Transparency = 20;
-            NotificationsButton.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            NotificationsButton.ForeColor = System.Drawing.Color.Tan;
-            NotificationsButton.Lighting = false;
-            NotificationsButton.LinearGradient_Background = false;
-            NotificationsButton.LinearGradientPen = false;
-            NotificationsButton.Location = new System.Drawing.Point(54, 254);
-            NotificationsButton.Name = "NotificationsButton";
-            NotificationsButton.PenWidth = 15;
-            NotificationsButton.Rounding = true;
-            NotificationsButton.RoundingInt = 20;
-            NotificationsButton.Size = new System.Drawing.Size(177, 65);
-            NotificationsButton.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            NotificationsButton.TabIndex = 39;
-            NotificationsButton.Tag = "Cyber";
-            NotificationsButton.TextButton = "Уведомления";
-            NotificationsButton.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            NotificationsButton.Timer_Effect_1 = 5;
-            NotificationsButton.Timer_RGB = 300;
+            cyberGroupBox1.Alpha = 20;
+            cyberGroupBox1.BackColor = System.Drawing.Color.Transparent;
+            cyberGroupBox1.Background = true;
+            cyberGroupBox1.Background_WidthPen = 3F;
+            cyberGroupBox1.BackgroundPen = true;
+            cyberGroupBox1.ColorBackground = System.Drawing.Color.FromArgb(28, 28, 28);
+            cyberGroupBox1.ColorBackground_1 = System.Drawing.Color.FromArgb(28, 28, 28);
+            cyberGroupBox1.ColorBackground_2 = System.Drawing.Color.FromArgb(28, 28, 28);
+            cyberGroupBox1.ColorBackground_Pen = System.Drawing.Color.FromArgb(28, 28, 28);
+            cyberGroupBox1.ColorLighting = System.Drawing.Color.FromArgb(28, 28, 28);
+            cyberGroupBox1.ColorPen_1 = System.Drawing.Color.FromArgb(28, 28, 28);
+            cyberGroupBox1.ColorPen_2 = System.Drawing.Color.FromArgb(28, 28, 28);
+            cyberGroupBox1.Controls.Add(customFlatButton1);
+            cyberGroupBox1.Controls.Add(nightButton1);
+            cyberGroupBox1.CyberGroupBoxStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
+            cyberGroupBox1.ForeColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            cyberGroupBox1.Lighting = false;
+            cyberGroupBox1.LinearGradient_Background = false;
+            cyberGroupBox1.LinearGradientPen = false;
+            cyberGroupBox1.Location = new System.Drawing.Point(244, 28);
+            cyberGroupBox1.Name = "cyberGroupBox1";
+            cyberGroupBox1.PenWidth = 15;
+            cyberGroupBox1.RGB = false;
+            cyberGroupBox1.Rounding = true;
+            cyberGroupBox1.RoundingInt = 2;
+            cyberGroupBox1.Size = new System.Drawing.Size(1041, 582);
+            cyberGroupBox1.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            cyberGroupBox1.TabIndex = 89;
+            cyberGroupBox1.Tag = "Cyber";
+            cyberGroupBox1.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            cyberGroupBox1.Timer_RGB = 300;
             // 
-            // UpdatePageClientMenu
+            // customFlatButton1
             // 
-            UpdatePageClientMenu.Alpha = 20;
-            UpdatePageClientMenu.BackColor = System.Drawing.Color.Transparent;
-            UpdatePageClientMenu.Background = true;
-            UpdatePageClientMenu.Background_WidthPen = 4F;
-            UpdatePageClientMenu.BackgroundPen = true;
-            UpdatePageClientMenu.ColorBackground = System.Drawing.Color.DimGray;
-            UpdatePageClientMenu.ColorBackground_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            UpdatePageClientMenu.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            UpdatePageClientMenu.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            UpdatePageClientMenu.ColorLighting = System.Drawing.Color.FromArgb(29, 200, 238);
-            UpdatePageClientMenu.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            UpdatePageClientMenu.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            UpdatePageClientMenu.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            UpdatePageClientMenu.Effect_1 = true;
-            UpdatePageClientMenu.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            UpdatePageClientMenu.Effect_1_Transparency = 25;
-            UpdatePageClientMenu.Effect_2 = true;
-            UpdatePageClientMenu.Effect_2_ColorBackground = System.Drawing.Color.White;
-            UpdatePageClientMenu.Effect_2_Transparency = 20;
-            UpdatePageClientMenu.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 204);
-            UpdatePageClientMenu.ForeColor = System.Drawing.Color.FromArgb(245, 245, 245);
-            UpdatePageClientMenu.Lighting = false;
-            UpdatePageClientMenu.LinearGradient_Background = false;
-            UpdatePageClientMenu.LinearGradientPen = false;
-            UpdatePageClientMenu.Location = new System.Drawing.Point(757, 10);
-            UpdatePageClientMenu.Name = "UpdatePageClientMenu";
-            UpdatePageClientMenu.PenWidth = 15;
-            UpdatePageClientMenu.Rounding = true;
-            UpdatePageClientMenu.RoundingInt = 20;
-            UpdatePageClientMenu.Size = new System.Drawing.Size(81, 25);
-            UpdatePageClientMenu.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            UpdatePageClientMenu.TabIndex = 40;
-            UpdatePageClientMenu.Tag = "Cyber1";
-            UpdatePageClientMenu.TextButton = "Обновить";
-            UpdatePageClientMenu.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            UpdatePageClientMenu.Timer_Effect_1 = 5;
-            UpdatePageClientMenu.Timer_RGB = 300;
-            UpdatePageClientMenu.Click += UpdatePageClientMenu_Click;
+            customFlatButton1.BackColor = System.Drawing.Color.Transparent;
+            customFlatButton1.ForeColor = System.Drawing.Color.White;
+            customFlatButton1.Location = new System.Drawing.Point(209, 286);
+            customFlatButton1.Name = "customFlatButton1";
+            customFlatButton1.Radius = 20;
+            customFlatButton1.Size = new System.Drawing.Size(374, 98);
+            customFlatButton1.TabIndex = 92;
+            customFlatButton1.Text = "customFlatButton1";
+            customFlatButton1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            customFlatButton1.UseVisualStyleBackColor = true;
             // 
-            // OpenRequestButton
+            // nightButton1
             // 
-            OpenRequestButton.Alpha = 20;
-            OpenRequestButton.BackColor = System.Drawing.Color.Transparent;
-            OpenRequestButton.Background = true;
-            OpenRequestButton.Background_WidthPen = 4F;
-            OpenRequestButton.BackgroundPen = true;
-            OpenRequestButton.ColorBackground = System.Drawing.Color.Transparent;
-            OpenRequestButton.ColorBackground_1 = System.Drawing.Color.White;
-            OpenRequestButton.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            OpenRequestButton.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            OpenRequestButton.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            OpenRequestButton.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            OpenRequestButton.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            OpenRequestButton.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            OpenRequestButton.Effect_1 = true;
-            OpenRequestButton.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            OpenRequestButton.Effect_1_Transparency = 25;
-            OpenRequestButton.Effect_2 = true;
-            OpenRequestButton.Effect_2_ColorBackground = System.Drawing.Color.White;
-            OpenRequestButton.Effect_2_Transparency = 20;
-            OpenRequestButton.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            OpenRequestButton.ForeColor = System.Drawing.Color.Tan;
-            OpenRequestButton.Lighting = false;
-            OpenRequestButton.LinearGradient_Background = false;
-            OpenRequestButton.LinearGradientPen = false;
-            OpenRequestButton.Location = new System.Drawing.Point(54, 337);
-            OpenRequestButton.Name = "OpenRequestButton";
-            OpenRequestButton.PenWidth = 15;
-            OpenRequestButton.Rounding = true;
-            OpenRequestButton.RoundingInt = 20;
-            OpenRequestButton.Size = new System.Drawing.Size(177, 65);
-            OpenRequestButton.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            OpenRequestButton.TabIndex = 41;
-            OpenRequestButton.Tag = "Cyber";
-            OpenRequestButton.TextButton = "Мои заявки";
-            OpenRequestButton.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            OpenRequestButton.Timer_Effect_1 = 5;
-            OpenRequestButton.Timer_RGB = 300;
+            nightButton1.BackColor = System.Drawing.Color.Transparent;
+            nightButton1.DialogResult = System.Windows.Forms.DialogResult.None;
+            nightButton1.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
+            nightButton1.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            nightButton1.HoverBackColor = System.Drawing.Color.FromArgb(255, 192, 192);
+            nightButton1.HoverForeColor = System.Drawing.Color.White;
+            nightButton1.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            nightButton1.Location = new System.Drawing.Point(12, 14);
+            nightButton1.MinimumSize = new System.Drawing.Size(144, 47);
+            nightButton1.Name = "nightButton1";
+            nightButton1.NormalBackColor = System.Drawing.Color.Transparent;
+            nightButton1.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            nightButton1.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
+            nightButton1.PressedForeColor = System.Drawing.Color.White;
+            nightButton1.Radius = 20;
+            nightButton1.Size = new System.Drawing.Size(187, 51);
+            nightButton1.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            nightButton1.TabIndex = 91;
+            nightButton1.Text = "Мои карты";
+            // 
+            // bigLabel1
+            // 
+            bigLabel1.AutoSize = true;
+            bigLabel1.BackColor = System.Drawing.Color.Transparent;
+            bigLabel1.Font = new System.Drawing.Font("Segoe UI", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
+            bigLabel1.ForeColor = System.Drawing.Color.Black;
+            bigLabel1.Location = new System.Drawing.Point(3, -3);
+            bigLabel1.Name = "bigLabel1";
+            bigLabel1.Size = new System.Drawing.Size(193, 45);
+            bigLabel1.TabIndex = 90;
+            bigLabel1.Text = "Application";
+            // 
+            // cyberGroupBox2
+            // 
+            cyberGroupBox2.Alpha = 20;
+            cyberGroupBox2.BackColor = System.Drawing.Color.Transparent;
+            cyberGroupBox2.Background = true;
+            cyberGroupBox2.Background_WidthPen = 3F;
+            cyberGroupBox2.BackgroundPen = true;
+            cyberGroupBox2.ColorBackground = System.Drawing.Color.FromArgb(245, 130, 32);
+            cyberGroupBox2.ColorBackground_1 = System.Drawing.Color.FromArgb(245, 130, 32);
+            cyberGroupBox2.ColorBackground_2 = System.Drawing.Color.FromArgb(245, 130, 32);
+            cyberGroupBox2.ColorBackground_Pen = System.Drawing.Color.FromArgb(245, 130, 32);
+            cyberGroupBox2.ColorLighting = System.Drawing.Color.FromArgb(245, 130, 32);
+            cyberGroupBox2.ColorPen_1 = System.Drawing.Color.FromArgb(245, 130, 32);
+            cyberGroupBox2.ColorPen_2 = System.Drawing.Color.FromArgb(245, 130, 32);
+            cyberGroupBox2.Controls.Add(bigLabel1);
+            cyberGroupBox2.CyberGroupBoxStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
+            cyberGroupBox2.ForeColor = System.Drawing.Color.FromArgb(245, 245, 245);
+            cyberGroupBox2.Lighting = false;
+            cyberGroupBox2.LinearGradient_Background = false;
+            cyberGroupBox2.LinearGradientPen = false;
+            cyberGroupBox2.Location = new System.Drawing.Point(15, 96);
+            cyberGroupBox2.Name = "cyberGroupBox2";
+            cyberGroupBox2.PenWidth = 15;
+            cyberGroupBox2.RGB = false;
+            cyberGroupBox2.Rounding = true;
+            cyberGroupBox2.RoundingInt = 6;
+            cyberGroupBox2.Size = new System.Drawing.Size(194, 45);
+            cyberGroupBox2.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            cyberGroupBox2.TabIndex = 90;
+            cyberGroupBox2.Tag = "Cyber";
+            cyberGroupBox2.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            cyberGroupBox2.Timer_RGB = 300;
+            // 
+            // FinancialButton
+            // 
+            FinancialButton.BackColor = System.Drawing.Color.Transparent;
+            FinancialButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            FinancialButton.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
+            FinancialButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            FinancialButton.HoverBackColor = System.Drawing.Color.FromArgb(50, 242, 93, 89);
+            FinancialButton.HoverForeColor = System.Drawing.Color.White;
+            FinancialButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            FinancialButton.Location = new System.Drawing.Point(15, 190);
+            FinancialButton.MinimumSize = new System.Drawing.Size(144, 47);
+            FinancialButton.Name = "FinancialButton";
+            FinancialButton.NormalBackColor = System.Drawing.Color.FromArgb(242, 93, 89);
+            FinancialButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            FinancialButton.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
+            FinancialButton.PressedForeColor = System.Drawing.Color.White;
+            FinancialButton.Radius = 20;
+            FinancialButton.Size = new System.Drawing.Size(193, 67);
+            FinancialButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            FinancialButton.TabIndex = 95;
+            FinancialButton.Text = "Финансы";
             // 
             // AccountSettingsButton
             // 
-            AccountSettingsButton.Alpha = 20;
             AccountSettingsButton.BackColor = System.Drawing.Color.Transparent;
-            AccountSettingsButton.Background = true;
-            AccountSettingsButton.Background_WidthPen = 4F;
-            AccountSettingsButton.BackgroundPen = true;
-            AccountSettingsButton.ColorBackground = System.Drawing.Color.Transparent;
-            AccountSettingsButton.ColorBackground_1 = System.Drawing.Color.White;
-            AccountSettingsButton.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            AccountSettingsButton.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            AccountSettingsButton.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            AccountSettingsButton.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            AccountSettingsButton.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            AccountSettingsButton.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            AccountSettingsButton.Effect_1 = true;
-            AccountSettingsButton.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            AccountSettingsButton.Effect_1_Transparency = 25;
-            AccountSettingsButton.Effect_2 = true;
-            AccountSettingsButton.Effect_2_ColorBackground = System.Drawing.Color.White;
-            AccountSettingsButton.Effect_2_Transparency = 20;
-            AccountSettingsButton.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            AccountSettingsButton.ForeColor = System.Drawing.Color.Tan;
-            AccountSettingsButton.Lighting = false;
-            AccountSettingsButton.LinearGradient_Background = false;
-            AccountSettingsButton.LinearGradientPen = false;
-            AccountSettingsButton.Location = new System.Drawing.Point(54, 419);
+            AccountSettingsButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            AccountSettingsButton.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
+            AccountSettingsButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            AccountSettingsButton.HoverBackColor = System.Drawing.Color.FromArgb(50, 242, 93, 89);
+            AccountSettingsButton.HoverForeColor = System.Drawing.Color.White;
+            AccountSettingsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            AccountSettingsButton.Location = new System.Drawing.Point(15, 280);
+            AccountSettingsButton.MinimumSize = new System.Drawing.Size(144, 47);
             AccountSettingsButton.Name = "AccountSettingsButton";
-            AccountSettingsButton.PenWidth = 15;
-            AccountSettingsButton.Rounding = true;
-            AccountSettingsButton.RoundingInt = 20;
-            AccountSettingsButton.Size = new System.Drawing.Size(177, 65);
-            AccountSettingsButton.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            AccountSettingsButton.TabIndex = 44;
-            AccountSettingsButton.Tag = "Cyber";
-            AccountSettingsButton.TextButton = "Настройки аккаунта";
-            AccountSettingsButton.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            AccountSettingsButton.Timer_Effect_1 = 5;
-            AccountSettingsButton.Timer_RGB = 300;
-            AccountSettingsButton.Click += AccountSettingsButton_Click;
+            AccountSettingsButton.NormalBackColor = System.Drawing.Color.FromArgb(242, 93, 89);
+            AccountSettingsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            AccountSettingsButton.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
+            AccountSettingsButton.PressedForeColor = System.Drawing.Color.White;
+            AccountSettingsButton.Radius = 20;
+            AccountSettingsButton.Size = new System.Drawing.Size(193, 67);
+            AccountSettingsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            AccountSettingsButton.TabIndex = 96;
+            AccountSettingsButton.Text = "Настрйоки";
             // 
-            // MyCardsButton
+            // InformationButton
             // 
-            MyCardsButton.Alpha = 20;
-            MyCardsButton.BackColor = System.Drawing.Color.Transparent;
-            MyCardsButton.Background = true;
-            MyCardsButton.Background_WidthPen = 4F;
-            MyCardsButton.BackgroundPen = true;
-            MyCardsButton.ColorBackground = System.Drawing.Color.Transparent;
-            MyCardsButton.ColorBackground_1 = System.Drawing.Color.White;
-            MyCardsButton.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            MyCardsButton.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            MyCardsButton.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            MyCardsButton.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            MyCardsButton.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            MyCardsButton.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            MyCardsButton.Effect_1 = true;
-            MyCardsButton.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            MyCardsButton.Effect_1_Transparency = 25;
-            MyCardsButton.Effect_2 = true;
-            MyCardsButton.Effect_2_ColorBackground = System.Drawing.Color.White;
-            MyCardsButton.Effect_2_Transparency = 20;
-            MyCardsButton.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            MyCardsButton.ForeColor = System.Drawing.Color.Tan;
-            MyCardsButton.Lighting = false;
-            MyCardsButton.LinearGradient_Background = false;
-            MyCardsButton.LinearGradientPen = false;
-            MyCardsButton.Location = new System.Drawing.Point(342, 91);
-            MyCardsButton.Name = "MyCardsButton";
-            MyCardsButton.PenWidth = 15;
-            MyCardsButton.Rounding = true;
-            MyCardsButton.RoundingInt = 20;
-            MyCardsButton.Size = new System.Drawing.Size(177, 65);
-            MyCardsButton.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            MyCardsButton.TabIndex = 47;
-            MyCardsButton.Tag = "Cyber";
-            MyCardsButton.TextButton = "Личные карты";
-            MyCardsButton.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            MyCardsButton.Timer_Effect_1 = 5;
-            MyCardsButton.Timer_RGB = 300;
-            MyCardsButton.Click += MyCardsButton_Click;
+            InformationButton.BackColor = System.Drawing.Color.Transparent;
+            InformationButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            InformationButton.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
+            InformationButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            InformationButton.HoverBackColor = System.Drawing.Color.FromArgb(50, 242, 93, 89);
+            InformationButton.HoverForeColor = System.Drawing.Color.White;
+            InformationButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            InformationButton.Location = new System.Drawing.Point(15, 378);
+            InformationButton.MinimumSize = new System.Drawing.Size(144, 47);
+            InformationButton.Name = "InformationButton";
+            InformationButton.NormalBackColor = System.Drawing.Color.FromArgb(242, 93, 89);
+            InformationButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            InformationButton.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
+            InformationButton.PressedForeColor = System.Drawing.Color.White;
+            InformationButton.Radius = 20;
+            InformationButton.Size = new System.Drawing.Size(193, 67);
+            InformationButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            InformationButton.TabIndex = 97;
+            InformationButton.Text = "Информация";
             // 
-            // MyPaymentAccountButton
+            // ExitButton
             // 
-            MyPaymentAccountButton.Alpha = 20;
-            MyPaymentAccountButton.BackColor = System.Drawing.Color.Transparent;
-            MyPaymentAccountButton.Background = true;
-            MyPaymentAccountButton.Background_WidthPen = 4F;
-            MyPaymentAccountButton.BackgroundPen = true;
-            MyPaymentAccountButton.ColorBackground = System.Drawing.Color.Transparent;
-            MyPaymentAccountButton.ColorBackground_1 = System.Drawing.Color.White;
-            MyPaymentAccountButton.ColorBackground_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            MyPaymentAccountButton.ColorBackground_Pen = System.Drawing.Color.LightSlateGray;
-            MyPaymentAccountButton.ColorLighting = System.Drawing.Color.FromArgb(255, 224, 192);
-            MyPaymentAccountButton.ColorPen_1 = System.Drawing.Color.FromArgb(37, 52, 68);
-            MyPaymentAccountButton.ColorPen_2 = System.Drawing.Color.FromArgb(41, 63, 86);
-            MyPaymentAccountButton.CyberButtonStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            MyPaymentAccountButton.Effect_1 = true;
-            MyPaymentAccountButton.Effect_1_ColorBackground = System.Drawing.Color.FromArgb(29, 200, 238);
-            MyPaymentAccountButton.Effect_1_Transparency = 25;
-            MyPaymentAccountButton.Effect_2 = true;
-            MyPaymentAccountButton.Effect_2_ColorBackground = System.Drawing.Color.White;
-            MyPaymentAccountButton.Effect_2_Transparency = 20;
-            MyPaymentAccountButton.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold);
-            MyPaymentAccountButton.ForeColor = System.Drawing.Color.Tan;
-            MyPaymentAccountButton.Lighting = false;
-            MyPaymentAccountButton.LinearGradient_Background = false;
-            MyPaymentAccountButton.LinearGradientPen = false;
-            MyPaymentAccountButton.Location = new System.Drawing.Point(599, 91);
-            MyPaymentAccountButton.Name = "MyPaymentAccountButton";
-            MyPaymentAccountButton.PenWidth = 15;
-            MyPaymentAccountButton.Rounding = true;
-            MyPaymentAccountButton.RoundingInt = 20;
-            MyPaymentAccountButton.Size = new System.Drawing.Size(177, 65);
-            MyPaymentAccountButton.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            MyPaymentAccountButton.TabIndex = 48;
-            MyPaymentAccountButton.Tag = "Cyber";
-            MyPaymentAccountButton.TextButton = "Личные счета";
-            MyPaymentAccountButton.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            MyPaymentAccountButton.Timer_Effect_1 = 5;
-            MyPaymentAccountButton.Timer_RGB = 300;
-            MyPaymentAccountButton.Click += MyPaymentAccountButton_Click;
-            // 
-            // spaceSeparatorHorizontal1
-            // 
-            spaceSeparatorHorizontal1.Customization = "Kioq/yoqKv8jIyP/Kioq/w==";
-            spaceSeparatorHorizontal1.Font = new System.Drawing.Font("Verdana", 8F);
-            spaceSeparatorHorizontal1.Image = null;
-            spaceSeparatorHorizontal1.Location = new System.Drawing.Point(311, 173);
-            spaceSeparatorHorizontal1.Name = "spaceSeparatorHorizontal1";
-            spaceSeparatorHorizontal1.NoRounding = false;
-            spaceSeparatorHorizontal1.Size = new System.Drawing.Size(500, 4);
-            spaceSeparatorHorizontal1.TabIndex = 49;
-            spaceSeparatorHorizontal1.Text = "spaceSeparatorHorizontal1";
-            spaceSeparatorHorizontal1.Transparent = false;
+            ExitButton.BackColor = System.Drawing.Color.Transparent;
+            ExitButton.DialogResult = System.Windows.Forms.DialogResult.None;
+            ExitButton.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
+            ExitButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            ExitButton.HoverBackColor = System.Drawing.Color.FromArgb(50, 242, 93, 89);
+            ExitButton.HoverForeColor = System.Drawing.Color.White;
+            ExitButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            ExitButton.Location = new System.Drawing.Point(15, 481);
+            ExitButton.MinimumSize = new System.Drawing.Size(144, 47);
+            ExitButton.Name = "ExitButton";
+            ExitButton.NormalBackColor = System.Drawing.Color.FromArgb(242, 93, 89);
+            ExitButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            ExitButton.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
+            ExitButton.PressedForeColor = System.Drawing.Color.White;
+            ExitButton.Radius = 20;
+            ExitButton.Size = new System.Drawing.Size(193, 67);
+            ExitButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            ExitButton.TabIndex = 98;
+            ExitButton.Text = "Выход";
             // 
             // ClientMenu
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(10F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            BackgroundColor = System.Drawing.Color.FromArgb(30, 30, 30);
-            ClientSize = new System.Drawing.Size(1329, 823);
-            Controls.Add(spaceSeparatorHorizontal1);
-            Controls.Add(MyPaymentAccountButton);
-            Controls.Add(MyCardsButton);
-            Controls.Add(AccountSettingsButton);
-            Controls.Add(OpenRequestButton);
-            Controls.Add(UpdatePageClientMenu);
-            Controls.Add(NotificationsButton);
-            Controls.Add(cyberButton8);
-            Controls.Add(metroListBox1);
-            Controls.Add(cyberButton1);
-            Controls.Add(spaceSeparatorVertical1);
-            Controls.Add(MyCardButton);
-            Controls.Add(panel1);
+            BackgroundColor = System.Drawing.Color.Black;
+            ClientSize = new System.Drawing.Size(1300, 628);
             Controls.Add(ExitButton);
+            Controls.Add(InformationButton);
+            Controls.Add(AccountSettingsButton);
+            Controls.Add(FinancialButton);
+            Controls.Add(cyberGroupBox2);
+            Controls.Add(cyberGroupBox1);
+            Controls.Add(metroControlBox1);
+            Controls.Add(metroListBox1);
             Controls.Add(bigLabel3);
-            Controls.Add(CloseButton);
             MinimumSize = new System.Drawing.Size(261, 61);
             Name = "ClientMenu";
-            Style = ReaLTaiizor.Enum.Metro.Style.Dark;
+            SmallLineColor1 = System.Drawing.Color.Black;
+            SmallLineColor2 = System.Drawing.Color.Black;
+            Style = ReaLTaiizor.Enum.Metro.Style.Custom;
             TextColor = System.Drawing.Color.White;
             ThemeName = "MetroDark";
             TransparencyKey = System.Drawing.Color.Fuchsia;
+            cyberGroupBox1.ResumeLayout(false);
+            cyberGroupBox2.ResumeLayout(false);
+            cyberGroupBox2.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
         private ReaLTaiizor.Controls.BigLabel bigLabel3;
-        private ReaLTaiizor.Controls.DungeonButtonLeft CloseButton;
-        private ReaLTaiizor.Controls.CyberButton ExitButton;
-        private System.Windows.Forms.Panel panel1;
         private ReaLTaiizor.Controls.CyberButton MyCardButton;
-        private ReaLTaiizor.Controls.SpaceSeparatorVertical spaceSeparatorVertical1;
-        private ReaLTaiizor.Controls.CyberButton cyberButton1;
         private ReaLTaiizor.Controls.MetroListBox metroListBox1;
-        private ReaLTaiizor.Controls.CyberButton cyberButton8;
-        private ReaLTaiizor.Controls.CyberButton NotificationsButton;
-        private ReaLTaiizor.Controls.CyberButton UpdatePageClientMenu;
-        private ReaLTaiizor.Controls.CyberButton OpenRequestButton;
-        private ReaLTaiizor.Controls.CyberButton AccountSettingsButton;
-        private ReaLTaiizor.Controls.CyberButton MyCardsButton;
-        private ReaLTaiizor.Controls.CyberButton MyPaymentAccountButton;
-        private ReaLTaiizor.Controls.SpaceSeparatorHorizontal spaceSeparatorHorizontal1;
+        private ReaLTaiizor.Controls.MetroControlBox metroControlBox1;
+        private ReaLTaiizor.Controls.CyberGroupBox cyberGroupBox1;
+        private ReaLTaiizor.Controls.NightButton nightButton1;
+        private ReaLTaiizor.Controls.BigLabel bigLabel1;
+        private ReaLTaiizor.Controls.CyberGroupBox cyberGroupBox2;
+        private ReaLTaiizor.Controls.NightButton FinancialButton;
+        private ReaLTaiizor.Controls.NightButton AccountSettingsButton;
+        private ReaLTaiizor.Controls.NightButton InformationButton;
+        private ReaLTaiizor.Controls.NightButton ExitButton;
+        private CustomFlatButton customFlatButton1;
     }
 }

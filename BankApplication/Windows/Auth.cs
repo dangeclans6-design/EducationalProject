@@ -29,7 +29,6 @@ namespace BankApplication
             DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
         }
 
-        // ЗАКОНЧИЛ ТУТ (ПЕРЕХОД В МЕНЮ КЛИЕНТА)
         #region Войти (GoAuth)
         private async void GoAuth_Click(object sender, EventArgs e)
         {
@@ -62,9 +61,9 @@ namespace BankApplication
 
                 MessageBox.Show($"Вы успешно авторизировались!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                //ClientMenu clientMenu = new();
-                //Hide();
-                //clientMenu.Show();
+                ClientMenu clientMenu = new();
+                Dispose();
+                clientMenu.Show();
             }
             catch (Exception ex)
             {

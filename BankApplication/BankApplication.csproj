@@ -18,16 +18,12 @@
     <OutputPath>bin\x64\Release\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="CardItem.cs" />
-    <Compile Remove="CardItem.Designer.cs" />
     <Compile Remove="Windows\AccountSettingsWindow.cs" />
     <Compile Remove="Windows\AccountSettingsWindow.Designer.cs" />
     <Compile Remove="Windows\AdminPanel.cs" />
     <Compile Remove="Windows\AdminPanel.Designer.cs" />
     <Compile Remove="Windows\AuthAdmin.cs" />
     <Compile Remove="Windows\AuthAdmin.Designer.cs" />
-    <Compile Remove="Windows\ClientMenu.cs" />
-    <Compile Remove="Windows\ClientMenu.Designer.cs" />
     <Compile Remove="Windows\MyRequest.cs" />
     <Compile Remove="Windows\MyRequest.Designer.cs" />
     <Compile Remove="Windows\RequestExplore.cs" />
@@ -44,8 +40,6 @@
     <Compile Remove="Windows\WindowReplenish.Designer.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="CardItem.cs" />
-    <None Include="CardItem.Designer.cs" />
     <None Include="Windows\AccountSettingsWindow.cs" />
     <None Include="Windows\AccountSettingsWindow.Designer.cs" />
     <None Include="Windows\AdminPanel.cs" />
@@ -54,8 +48,6 @@
       <SubType>Form</SubType>
     </None>
     <None Include="Windows\AuthAdmin.Designer.cs" />
-    <None Include="Windows\ClientMenu.cs" />
-    <None Include="Windows\ClientMenu.Designer.cs" />
     <None Include="Windows\MyRequest.cs" />
     <None Include="Windows\MyRequest.Designer.cs" />
     <None Include="Windows\RequestExplore.cs" />
