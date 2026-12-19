@@ -151,8 +151,9 @@ namespace BankApplication
             // customFlatButton1
             // 
             customFlatButton1.BackColor = System.Drawing.Color.Transparent;
+            customFlatButton1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             customFlatButton1.ForeColor = System.Drawing.Color.White;
-            customFlatButton1.Location = new System.Drawing.Point(209, 286);
+            customFlatButton1.Location = new System.Drawing.Point(246, 252);
             customFlatButton1.Name = "customFlatButton1";
             customFlatButton1.Radius = 20;
             customFlatButton1.Size = new System.Drawing.Size(374, 98);
