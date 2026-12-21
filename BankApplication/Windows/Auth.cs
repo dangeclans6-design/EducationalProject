@@ -62,7 +62,7 @@ namespace BankApplication
                 MessageBox.Show($"Вы успешно авторизировались!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 ClientMenu clientMenu = new();
-                Dispose();
+                Hide();
                 clientMenu.Show();
             }
             catch (Exception ex)

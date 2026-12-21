@@ -1,10 +1,15 @@
-﻿using System;
+﻿using ReaLTaiizor.Enum.Metro;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Text;
 using System.Windows.Forms;
+using System.Windows.Media.Media3D;
+using static ReaLTaiizor.Drawing.Poison.PoisonPaint;
+using static System.Net.Mime.MediaTypeNames;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace BankApplication
 {
@@ -32,12 +37,35 @@ namespace BankApplication
 
             return path;
         }
+
+        public static Color GetParentBackgroundColor(Control ctr)
+        {
+            if (ctr.Parent is ReaLTaiizor.Forms.MetroForm metroForm) return metroForm.BackgroundColor;
+
+            if (ctr.Parent is CustomPanel cp) return cp.MainColor;
+
+            return Color.FromArgb(30, 30, 30);
+
+            // ЕСЛИ НЕОБХОДИМО ТО ТУТ ДАЛЬШЕ ДОПИСЫВАТЬ PARENT!!!
+        }
     }
 
     public class CustomFlatButton : Button
     {
-        private int radius;
+        private int radius = 5;
+        private bool isHover = false;
+        private bool isPressed = false;
 
+        private Color hoverColor = Color.FromArgb(65, 65, 70);
+        private Color colorPressed = Color.FromArgb(100, 100, 100);
+        private Color mainColor = Color.FromArgb(50, 30, 50);
+        private Color penColor = Color.FromArgb(50, 50, 50);
+
+        private readonly Timer hoverTimer = new() { Interval = 15 };
+
+
+        [Category("Внешний вид")]
+        [Description("Радиус скругления")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int Radius
         {
@@ -49,13 +77,67 @@ namespace BankApplication
             }
         }
 
+        [Category("Внешний вид")]
+        [Description("Цвет панели (цвет заливки самой панели)")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public Color MainColor
+        {
+            get => mainColor;
+            set
+            {
+                if (mainColor == value) return;
+                mainColor = value;
+                Invalidate();
+            }
+        }
+
+        [Category("Внешний вид")]
+        [Description("Цвет обводки")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public Color PenColor
+        {
+            get => penColor;
+            set
+            {
+                if (penColor == value) return;
+                penColor = value;
+                Invalidate();
+            }
+        }
+
+        [Category("Внешний вид")]
+        [Description("Цвет кнопки при наведении на неё")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public Color HoverColor
+        {
+            get => hoverColor;
+            set
+            {
+                if (hoverColor == value) return;
+                hoverColor = value;
+                Invalidate();
+            }
+        }
+
+        [Category("Внешний вид")]
+        [Description("Цвет кнопки при нажатии на неё")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public Color ColorPressed
+        {
+            get => colorPressed;
+            set
+            {
+                if (colorPressed == value) return;
+                colorPressed = value;
+                Invalidate();
+            }
+        }
+
         public CustomFlatButton()
         {
-            DoubleBuffered = true;
-
-            Radius = 20;
             Width = 100;
-            Height = 100;
+            Height = 50;
+            ForeColor = Color.White;
 
             SetStyle(ControlStyles.UserPaint |
              ControlStyles.AllPaintingInWmPaint |
@@ -66,10 +148,6 @@ namespace BankApplication
             BackColor = Color.Transparent;
         }
 
-        // Дописать метод GetParentBackgroundColor для различных BG
-        // Дописать класс CustomPanel
-        // Вынести для них нужные свойства для гибкой настройкив самой форме
-
         protected override void OnPaint(PaintEventArgs pevent)
         {
             try
@@ -77,24 +155,18 @@ namespace BankApplication
                 var g = pevent.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                Color parentBg = Parent?.BackColor ?? Color.Transparent;
-
-                var rect = new Rectangle(0, 0, Width - 1, Height - 1);                
+                var rect = new Rectangle(0, 0, Width - 1, Height - 1);
 
                 using var path = UiHelper.RoundedPath(rect, Radius);
 
-                var colorBrushBg = Color.Transparent;
-
-                if (Parent is ReaLTaiizor.Controls.CyberGroupBox box)
-                {
-                    colorBrushBg = box.ColorBackground;
-                }
+                var colorBrushBg = UiHelper.GetParentBackgroundColor(this);
 
                 using var bgBrush = new SolidBrush(colorBrushBg);
                 using var bgPen = new Pen(colorBrushBg);
 
-                using var brush = new SolidBrush(Color.Red);
-                using var pen = new Pen(Color.Red);
+                Color currentFillColor = isHover ? (isPressed ? ColorPressed : HoverColor) : MainColor;
+                using var brush = new SolidBrush(currentFillColor);
+                using var pen = new Pen(PenColor);
 
                 g.FillRectangle(bgBrush, ClientRectangle);
                 g.DrawRectangle(bgPen, ClientRectangle);
@@ -110,11 +182,37 @@ namespace BankApplication
             }            
         }
 
-        //private Color GetParentBackgroundColor()
-        //{
-        //    if (Parent == null) return Color.Transparent;
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
 
-        //}
+            isHover = true;
+            Invalidate();
+        }
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+
+            isHover = false;
+            Invalidate();
+        }
+        protected override void OnMouseDown(MouseEventArgs mevent)
+        {
+            base.OnMouseDown(mevent);
+
+            if (mevent.Button == MouseButtons.Left)
+            {
+                isPressed = true;
+                Invalidate();
+            }
+        }
+        protected override void OnMouseUp(MouseEventArgs mevent)
+        {
+            base.OnMouseUp(mevent);
+
+            isPressed = false;
+            Invalidate();
+        }
 
         private void TextRectangleDraw(Graphics g)
         {
@@ -147,8 +245,13 @@ namespace BankApplication
 
     public class CustomPanel : Panel
     {
-        private int radius;
+        private int radius = 5;
+        private Color mainColor = Color.FromArgb(50, 50, 50);
+        private Color penColor = Color.FromArgb(50, 50, 50);
+        
 
+        [Category("Внешний вид")]
+        [Description("Радиус скругления")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int Radius
         {
@@ -160,11 +263,38 @@ namespace BankApplication
             }
         }
 
+        [Category("Внешний вид")]
+        [Description("Цвет панели (цвет заливки самой панели)")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public Color MainColor
+        {
+            get => mainColor;
+            set
+            {
+                if (mainColor == value) return;
+                mainColor = value;
+                Invalidate();
+            }
+        }
+
+        [Category("Внешний вид")]
+        [Description("Цвет обводки")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public Color PenColor
+        {
+            get => penColor;
+            set
+            {
+                if (penColor == value) return;
+                penColor = value;
+                Invalidate();
+            }
+        }
+
         public CustomPanel()
         {
-            Radius = 20;
             Width = 100;
-            Height = 100;
+            Height = 50;
 
             SetStyle(
                 ControlStyles.UserPaint |
@@ -186,8 +316,8 @@ namespace BankApplication
             using var path = UiHelper.RoundedPath(rect, Radius);
 
 
-            using var brush = new SolidBrush(Color.Red);
-            using var pen = new Pen(Color.Red);
+            using var brush = new SolidBrush(MainColor);
+            using var pen = new Pen(PenColor);
 
             g.FillPath(brush, path);
             g.DrawPath(pen, path);

@@ -33,16 +33,12 @@ namespace BankApplication
             bigLabel3 = new ReaLTaiizor.Controls.BigLabel();
             metroListBox1 = new ReaLTaiizor.Controls.MetroListBox();
             metroControlBox1 = new ReaLTaiizor.Controls.MetroControlBox();
-            cyberGroupBox1 = new ReaLTaiizor.Controls.CyberGroupBox();
-            customFlatButton1 = new CustomFlatButton();
-            nightButton1 = new ReaLTaiizor.Controls.NightButton();
             bigLabel1 = new ReaLTaiizor.Controls.BigLabel();
             cyberGroupBox2 = new ReaLTaiizor.Controls.CyberGroupBox();
-            FinancialButton = new ReaLTaiizor.Controls.NightButton();
             AccountSettingsButton = new ReaLTaiizor.Controls.NightButton();
             InformationButton = new ReaLTaiizor.Controls.NightButton();
             ExitButton = new ReaLTaiizor.Controls.NightButton();
-            cyberGroupBox1.SuspendLayout();
+            FinancialButton = new CustomFlatButton();
             cyberGroupBox2.SuspendLayout();
             SuspendLayout();
             // 
@@ -114,76 +110,6 @@ namespace BankApplication
             metroControlBox1.ThemeAuthor = "Taiizor";
             metroControlBox1.ThemeName = "MetroLight";
             // 
-            // cyberGroupBox1
-            // 
-            cyberGroupBox1.Alpha = 20;
-            cyberGroupBox1.BackColor = System.Drawing.Color.Transparent;
-            cyberGroupBox1.Background = true;
-            cyberGroupBox1.Background_WidthPen = 3F;
-            cyberGroupBox1.BackgroundPen = true;
-            cyberGroupBox1.ColorBackground = System.Drawing.Color.FromArgb(28, 28, 28);
-            cyberGroupBox1.ColorBackground_1 = System.Drawing.Color.FromArgb(28, 28, 28);
-            cyberGroupBox1.ColorBackground_2 = System.Drawing.Color.FromArgb(28, 28, 28);
-            cyberGroupBox1.ColorBackground_Pen = System.Drawing.Color.FromArgb(28, 28, 28);
-            cyberGroupBox1.ColorLighting = System.Drawing.Color.FromArgb(28, 28, 28);
-            cyberGroupBox1.ColorPen_1 = System.Drawing.Color.FromArgb(28, 28, 28);
-            cyberGroupBox1.ColorPen_2 = System.Drawing.Color.FromArgb(28, 28, 28);
-            cyberGroupBox1.Controls.Add(customFlatButton1);
-            cyberGroupBox1.Controls.Add(nightButton1);
-            cyberGroupBox1.CyberGroupBoxStyle = ReaLTaiizor.Enum.Cyber.StateStyle.Custom;
-            cyberGroupBox1.ForeColor = System.Drawing.Color.FromArgb(245, 245, 245);
-            cyberGroupBox1.Lighting = false;
-            cyberGroupBox1.LinearGradient_Background = false;
-            cyberGroupBox1.LinearGradientPen = false;
-            cyberGroupBox1.Location = new System.Drawing.Point(244, 28);
-            cyberGroupBox1.Name = "cyberGroupBox1";
-            cyberGroupBox1.PenWidth = 15;
-            cyberGroupBox1.RGB = false;
-            cyberGroupBox1.Rounding = true;
-            cyberGroupBox1.RoundingInt = 2;
-            cyberGroupBox1.Size = new System.Drawing.Size(1041, 582);
-            cyberGroupBox1.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            cyberGroupBox1.TabIndex = 89;
-            cyberGroupBox1.Tag = "Cyber";
-            cyberGroupBox1.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-            cyberGroupBox1.Timer_RGB = 300;
-            // 
-            // customFlatButton1
-            // 
-            customFlatButton1.BackColor = System.Drawing.Color.Transparent;
-            customFlatButton1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            customFlatButton1.ForeColor = System.Drawing.Color.White;
-            customFlatButton1.Location = new System.Drawing.Point(246, 252);
-            customFlatButton1.Name = "customFlatButton1";
-            customFlatButton1.Radius = 20;
-            customFlatButton1.Size = new System.Drawing.Size(374, 98);
-            customFlatButton1.TabIndex = 92;
-            customFlatButton1.Text = "customFlatButton1";
-            customFlatButton1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            customFlatButton1.UseVisualStyleBackColor = true;
-            // 
-            // nightButton1
-            // 
-            nightButton1.BackColor = System.Drawing.Color.Transparent;
-            nightButton1.DialogResult = System.Windows.Forms.DialogResult.None;
-            nightButton1.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
-            nightButton1.ForeColor = System.Drawing.SystemColors.WindowFrame;
-            nightButton1.HoverBackColor = System.Drawing.Color.FromArgb(255, 192, 192);
-            nightButton1.HoverForeColor = System.Drawing.Color.White;
-            nightButton1.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            nightButton1.Location = new System.Drawing.Point(12, 14);
-            nightButton1.MinimumSize = new System.Drawing.Size(144, 47);
-            nightButton1.Name = "nightButton1";
-            nightButton1.NormalBackColor = System.Drawing.Color.Transparent;
-            nightButton1.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-            nightButton1.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
-            nightButton1.PressedForeColor = System.Drawing.Color.White;
-            nightButton1.Radius = 20;
-            nightButton1.Size = new System.Drawing.Size(187, 51);
-            nightButton1.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            nightButton1.TabIndex = 91;
-            nightButton1.Text = "Мои карты";
-            // 
             // bigLabel1
             // 
             bigLabel1.AutoSize = true;
@@ -228,28 +154,6 @@ namespace BankApplication
             cyberGroupBox2.Tag = "Cyber";
             cyberGroupBox2.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
             cyberGroupBox2.Timer_RGB = 300;
-            // 
-            // FinancialButton
-            // 
-            FinancialButton.BackColor = System.Drawing.Color.Transparent;
-            FinancialButton.DialogResult = System.Windows.Forms.DialogResult.None;
-            FinancialButton.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
-            FinancialButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
-            FinancialButton.HoverBackColor = System.Drawing.Color.FromArgb(50, 242, 93, 89);
-            FinancialButton.HoverForeColor = System.Drawing.Color.White;
-            FinancialButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            FinancialButton.Location = new System.Drawing.Point(15, 190);
-            FinancialButton.MinimumSize = new System.Drawing.Size(144, 47);
-            FinancialButton.Name = "FinancialButton";
-            FinancialButton.NormalBackColor = System.Drawing.Color.FromArgb(242, 93, 89);
-            FinancialButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-            FinancialButton.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
-            FinancialButton.PressedForeColor = System.Drawing.Color.White;
-            FinancialButton.Radius = 20;
-            FinancialButton.Size = new System.Drawing.Size(193, 67);
-            FinancialButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            FinancialButton.TabIndex = 95;
-            FinancialButton.Text = "Финансы";
             // 
             // AccountSettingsButton
             // 
@@ -317,18 +221,35 @@ namespace BankApplication
             ExitButton.TabIndex = 98;
             ExitButton.Text = "Выход";
             // 
+            // FinancialButton
+            // 
+            FinancialButton.BackColor = System.Drawing.Color.Transparent;
+            FinancialButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
+            FinancialButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
+            FinancialButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            FinancialButton.HoverColor = System.Drawing.Color.FromArgb(65, 65, 70);
+            FinancialButton.Location = new System.Drawing.Point(15, 182);
+            FinancialButton.MainColor = System.Drawing.Color.Black;
+            FinancialButton.Name = "FinancialButton";
+            FinancialButton.PenColor = System.Drawing.Color.Black;
+            FinancialButton.Radius = 12;
+            FinancialButton.Size = new System.Drawing.Size(200, 67);
+            FinancialButton.TabIndex = 99;
+            FinancialButton.Text = "Финансы";
+            FinancialButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            FinancialButton.UseVisualStyleBackColor = false;
+            // 
             // ClientMenu
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(10F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackgroundColor = System.Drawing.Color.Black;
             ClientSize = new System.Drawing.Size(1300, 628);
+            Controls.Add(FinancialButton);
             Controls.Add(ExitButton);
             Controls.Add(InformationButton);
             Controls.Add(AccountSettingsButton);
-            Controls.Add(FinancialButton);
             Controls.Add(cyberGroupBox2);
-            Controls.Add(cyberGroupBox1);
             Controls.Add(metroControlBox1);
             Controls.Add(metroListBox1);
             Controls.Add(bigLabel3);
@@ -340,7 +261,6 @@ namespace BankApplication
             TextColor = System.Drawing.Color.White;
             ThemeName = "MetroDark";
             TransparencyKey = System.Drawing.Color.Fuchsia;
-            cyberGroupBox1.ResumeLayout(false);
             cyberGroupBox2.ResumeLayout(false);
             cyberGroupBox2.PerformLayout();
             ResumeLayout(false);
@@ -352,14 +272,11 @@ namespace BankApplication
         private ReaLTaiizor.Controls.CyberButton MyCardButton;
         private ReaLTaiizor.Controls.MetroListBox metroListBox1;
         private ReaLTaiizor.Controls.MetroControlBox metroControlBox1;
-        private ReaLTaiizor.Controls.CyberGroupBox cyberGroupBox1;
-        private ReaLTaiizor.Controls.NightButton nightButton1;
         private ReaLTaiizor.Controls.BigLabel bigLabel1;
         private ReaLTaiizor.Controls.CyberGroupBox cyberGroupBox2;
-        private ReaLTaiizor.Controls.NightButton FinancialButton;
         private ReaLTaiizor.Controls.NightButton AccountSettingsButton;
         private ReaLTaiizor.Controls.NightButton InformationButton;
         private ReaLTaiizor.Controls.NightButton ExitButton;
-        private CustomFlatButton customFlatButton1;
+        private CustomFlatButton FinancialButton;
     }
 }
