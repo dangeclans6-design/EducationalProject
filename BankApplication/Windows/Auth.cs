@@ -61,7 +61,9 @@ namespace BankApplication
 
                 MessageBox.Show($"Вы успешно авторизировались!", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                ClientMenu clientMenu = new();
+                //MessageBox.Show($"{currentClient.Cards[0].Balance}", "Авторизация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                ClientMenu clientMenu = new(currentClient);
                 Hide();
                 clientMenu.Show();
             }

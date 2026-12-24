@@ -74,14 +74,20 @@
             // 
             // customFlatButton1
             // 
+            customFlatButton1.AnimationSpeed = 0.2F;
             customFlatButton1.BackColor = System.Drawing.Color.Transparent;
+            customFlatButton1.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
             customFlatButton1.ForeColor = System.Drawing.Color.White;
-            customFlatButton1.Location = new System.Drawing.Point(324, 464);
+            customFlatButton1.ForeColorIsHover = System.Drawing.Color.FromArgb(255, 192, 255);
+            customFlatButton1.ForeColorIsPressed = System.Drawing.Color.FromArgb(0, 64, 0);
+            customFlatButton1.HoverColor = System.Drawing.Color.FromArgb(65, 65, 70);
+            customFlatButton1.IntervalTimer = 15;
+            customFlatButton1.Location = new System.Drawing.Point(326, 474);
             customFlatButton1.MainColor = System.Drawing.Color.FromArgb(50, 30, 50);
             customFlatButton1.Name = "customFlatButton1";
             customFlatButton1.PenColor = System.Drawing.Color.FromArgb(50, 50, 50);
             customFlatButton1.Radius = 5;
-            customFlatButton1.Size = new System.Drawing.Size(237, 78);
+            customFlatButton1.Size = new System.Drawing.Size(214, 72);
             customFlatButton1.TabIndex = 10;
             customFlatButton1.Text = "customFlatButton1";
             customFlatButton1.UseVisualStyleBackColor = false;

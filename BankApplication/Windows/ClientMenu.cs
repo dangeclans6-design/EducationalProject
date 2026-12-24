@@ -19,6 +19,9 @@ namespace BankApplication
 {
     public partial class ClientMenu : MetroForm
     {
+        private Client CurrentClient { get; init; }
+
+
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
@@ -28,13 +31,15 @@ namespace BankApplication
         private readonly Client currentClient;
 
 
-        public ClientMenu()
+        public ClientMenu(Client currentClient)
         {
             InitializeComponent();
             DoubleBuffered = true;
 
             int preference = DWMWCP_ROUND;
             DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+
+            CurrentClient = currentClient;
         }
 
         #region Мои карты
@@ -158,5 +163,26 @@ namespace BankApplication
             //}
         }
         #endregion
+
+        private void ClientMenu_Load(object sender, EventArgs e)
+        {
+            int step = 20;
+            int padding = 20;
+            foreach (BankCard card in CurrentClient.Cards)
+            {
+                var cardItem = new CardItem(card)
+                {
+                    Location = new Point(padding, step)
+                };
+
+                Panel1.Controls.Add(cardItem);
+                step += (cardItem.Height + 20);
+            }
+        }
+
+        private void ClientMenu_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            Application.Exit();
+        }
     }
 }

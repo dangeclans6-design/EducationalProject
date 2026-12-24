@@ -12,19 +12,16 @@ namespace BankApplication
 {
     public partial class CardItem : UserControl
     {
-        private ITarget CurrentItem { get; }
+        private BankCard Card { get; init; }
         private List<string> NameButtonForCard { get; } = ["Пополнить", "Оплатить", "Перевести", "Заблокировать"];
-        private List<string> NameButtonForPayment { get; } = ["Пополнить", "Оплатить", "Перевести", "Реквизиты","Заблокировать"];
+        private List<string> NameButtonForPayment { get; } = ["Пополнить", "Оплатить", "Перевести", "Реквизиты", "Заблокировать"];
 
 
-        public CardItem(ITarget currentItem)
+        public CardItem(BankCard card)
         {
             InitializeComponent();
 
-            CurrentItem = currentItem;
-
-            int width = Size.Width;
-            int height = Size.Height;
+            Card = card;
 
             #region Отрисовка кнопок для карт
             //if (currentItem is IBankCard card)
@@ -80,62 +77,34 @@ namespace BankApplication
             //    }
 
             //}
-            #endregion
+            #endregion            
+        }
 
-            #region Отрисовка кнопок для счетов
-            //else if (currentItem is PaymentAccount payment)
-            //{
-            //    NameTarget.Text = "Расчетный счет";
-            //    NumberTarget.Text = $"Номер: {payment.AccountNumber}";
-            //    BalanceTarget.Text = $"{payment.Balance} ₽";
-            //    StatusTarget.Text = $"{payment.Status}";
+        private void CardItem_Load(object sender, EventArgs e)
+        {
+            try
+            {
+                BalanceCard.Text = $"{Card.Balance} рублей";
+                NameCard.Text = Card.Name;
+                NumberPaymentCard.Text = Card.PaymentAccountCard.Name;
+                StatusCard.Text = Card.Status switch
+                {
+                    CardStatus.Active => "Активна",
+                    CardStatus.Closed => "Закрыта",
+                    _ => "Заморожена"
+                };
 
-            //    if (payment.Status == CardStatus.Active) StatusTarget.ForeColor = Color.Green;
-            //    if (payment.Status == CardStatus.Frozen) StatusTarget.ForeColor = Color.Tan;
-            //    if (payment.Status == CardStatus.Closed) StatusTarget.ForeColor = Color.Red;
-
-            //    int walk = 5;
-            //    foreach (string nameButton in NameButtonForPayment)
-            //    {
-            //        var button = new ReaLTaiizor.Controls.Button()
-            //        {
-            //            BackColor = Color.Transparent,
-            //            BorderColor = Color.FromArgb(32, 34, 37),
-            //            EnteredColor = Color.FromArgb(32, 34, 37),
-            //            EnteredBorderColor = nameButton switch
-            //            {
-            //                "Заблокировать" => Color.Maroon,
-            //                "Реквизиты" => Color.LightGray,
-            //                _ => Color.Tan
-            //            },
-            //            PressedBorderColor = nameButton switch
-            //            {
-            //                "Заблокировать" => Color.Maroon,
-            //                "Реквизиты" => Color.LightGray,
-            //                _ => Color.Tan
-            //            },
-            //            PressedColor = nameButton switch
-            //            {
-            //                "Заблокировать" => Color.Maroon,
-            //                "Реквизиты" => Color.LightGray,
-            //                _ => Color.Tan
-            //            },
-
-            //            Size = new Size(85, 30), // Размер кнопки
-            //            Text = nameButton,
-            //            Font = new Font("Segoe UI", 8f),
-
-            //            Tag = nameButton,
-            //        };
-
-            //        button.Location = new Point(walk, height - button.Size.Height - 10);
-            //        button.Click += CardItemButton_Click;
-
-            //        MainPanel.Controls.Add(button);
-            //        walk += button.Size.Width + 5; // Шаг кнопки 
-            //    }
-            //}
-            #endregion
+                StatusCard.ForeColor = Card.Status switch
+                {
+                    CardStatus.Active => Color.Green,
+                    CardStatus.Closed => Color.Red,
+                    _ => Color.White
+                };
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"{ex}", "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }            
         }
 
         #region Делегаты

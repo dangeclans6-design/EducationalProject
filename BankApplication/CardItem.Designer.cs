@@ -28,102 +28,93 @@
         /// </summary>
         private void InitializeComponent()
         {
-            NameTarget = new ReaLTaiizor.Controls.BigLabel();
-            MainPanel = new ReaLTaiizor.Controls.Panel();
-            StatusTarget = new ReaLTaiizor.Controls.BigLabel();
-            BalanceTarget = new ReaLTaiizor.Controls.BigLabel();
-            NumberTarget = new ReaLTaiizor.Controls.BigLabel();
-            MainPanel.SuspendLayout();
+            customPanel1 = new CustomPanel();
+            NumberPaymentCard = new System.Windows.Forms.Label();
+            StatusCard = new System.Windows.Forms.Label();
+            BalanceCard = new System.Windows.Forms.Label();
+            NameCard = new System.Windows.Forms.Label();
+            customPanel1.SuspendLayout();
             SuspendLayout();
             // 
-            // NameTarget
+            // customPanel1
             // 
-            NameTarget.AutoSize = true;
-            NameTarget.BackColor = System.Drawing.Color.Transparent;
-            NameTarget.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 204);
-            NameTarget.ForeColor = System.Drawing.Color.Linen;
-            NameTarget.Location = new System.Drawing.Point(6, 4);
-            NameTarget.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            NameTarget.Name = "NameTarget";
-            NameTarget.Size = new System.Drawing.Size(62, 25);
-            NameTarget.TabIndex = 0;
-            NameTarget.Text = "Карта";
+            customPanel1.BackColor = System.Drawing.Color.Transparent;
+            customPanel1.Controls.Add(NumberPaymentCard);
+            customPanel1.Controls.Add(StatusCard);
+            customPanel1.Controls.Add(BalanceCard);
+            customPanel1.Controls.Add(NameCard);
+            customPanel1.Location = new System.Drawing.Point(0, 0);
+            customPanel1.MainColor = System.Drawing.Color.Black;
+            customPanel1.Name = "customPanel1";
+            customPanel1.PenColor = System.Drawing.Color.FromArgb(50, 50, 50);
+            customPanel1.Radius = 10;
+            customPanel1.Size = new System.Drawing.Size(490, 150);
+            customPanel1.TabIndex = 0;
             // 
-            // MainPanel
+            // NumberPaymentCard
             // 
-            MainPanel.BackColor = System.Drawing.SystemColors.WindowFrame;
-            MainPanel.Controls.Add(StatusTarget);
-            MainPanel.Controls.Add(BalanceTarget);
-            MainPanel.Controls.Add(NumberTarget);
-            MainPanel.Controls.Add(NameTarget);
-            MainPanel.EdgeColor = System.Drawing.Color.FromArgb(32, 41, 50);
-            MainPanel.Location = new System.Drawing.Point(0, 0);
-            MainPanel.Margin = new System.Windows.Forms.Padding(2);
-            MainPanel.Name = "MainPanel";
-            MainPanel.Padding = new System.Windows.Forms.Padding(4);
-            MainPanel.Size = new System.Drawing.Size(461, 120);
-            MainPanel.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-            MainPanel.TabIndex = 1;
-            MainPanel.Text = "panel1";
+            NumberPaymentCard.AutoSize = true;
+            NumberPaymentCard.Font = new System.Drawing.Font("Segoe UI Semibold", 14F, System.Drawing.FontStyle.Bold);
+            NumberPaymentCard.ForeColor = System.Drawing.Color.Beige;
+            NumberPaymentCard.Location = new System.Drawing.Point(19, 85);
+            NumberPaymentCard.Name = "NumberPaymentCard";
+            NumberPaymentCard.Size = new System.Drawing.Size(53, 25);
+            NumberPaymentCard.TabIndex = 3;
+            NumberPaymentCard.Text = "Счет";
             // 
-            // StatusTarget
+            // StatusCard
             // 
-            StatusTarget.AutoSize = true;
-            StatusTarget.BackColor = System.Drawing.Color.Transparent;
-            StatusTarget.Font = new System.Drawing.Font("Segoe UI", 14.25F);
-            StatusTarget.ForeColor = System.Drawing.Color.Linen;
-            StatusTarget.Location = new System.Drawing.Point(352, 34);
-            StatusTarget.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            StatusTarget.Name = "StatusTarget";
-            StatusTarget.Size = new System.Drawing.Size(68, 25);
-            StatusTarget.TabIndex = 8;
-            StatusTarget.Text = "Статус";
+            StatusCard.AutoSize = true;
+            StatusCard.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
+            StatusCard.ForeColor = System.Drawing.Color.Beige;
+            StatusCard.Location = new System.Drawing.Point(337, 78);
+            StatusCard.Name = "StatusCard";
+            StatusCard.Size = new System.Drawing.Size(85, 32);
+            StatusCard.TabIndex = 2;
+            StatusCard.Text = "Статус";
             // 
-            // BalanceTarget
+            // BalanceCard
             // 
-            BalanceTarget.AutoSize = true;
-            BalanceTarget.BackColor = System.Drawing.Color.Transparent;
-            BalanceTarget.Font = new System.Drawing.Font("Segoe UI", 14.25F);
-            BalanceTarget.ForeColor = System.Drawing.Color.Linen;
-            BalanceTarget.Location = new System.Drawing.Point(264, 4);
-            BalanceTarget.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            BalanceTarget.Name = "BalanceTarget";
-            BalanceTarget.Size = new System.Drawing.Size(73, 25);
-            BalanceTarget.TabIndex = 2;
-            BalanceTarget.Text = "Баланс";
+            BalanceCard.AutoSize = true;
+            BalanceCard.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
+            BalanceCard.ForeColor = System.Drawing.Color.Beige;
+            BalanceCard.Location = new System.Drawing.Point(16, 11);
+            BalanceCard.Name = "BalanceCard";
+            BalanceCard.Size = new System.Drawing.Size(92, 32);
+            BalanceCard.TabIndex = 1;
+            BalanceCard.Text = "Баланс";
             // 
-            // NumberTarget
+            // NameCard
             // 
-            NumberTarget.AutoSize = true;
-            NumberTarget.BackColor = System.Drawing.Color.Transparent;
-            NumberTarget.Font = new System.Drawing.Font("Segoe UI", 14.25F);
-            NumberTarget.ForeColor = System.Drawing.Color.Linen;
-            NumberTarget.Location = new System.Drawing.Point(6, 34);
-            NumberTarget.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            NumberTarget.Name = "NumberTarget";
-            NumberTarget.Size = new System.Drawing.Size(79, 25);
-            NumberTarget.TabIndex = 1;
-            NumberTarget.Text = "Номер: ";
+            NameCard.AutoSize = true;
+            NameCard.Font = new System.Drawing.Font("Segoe UI Semibold", 14F, System.Drawing.FontStyle.Bold);
+            NameCard.ForeColor = System.Drawing.Color.Beige;
+            NameCard.Location = new System.Drawing.Point(19, 61);
+            NameCard.Name = "NameCard";
+            NameCard.Size = new System.Drawing.Size(63, 25);
+            NameCard.TabIndex = 0;
+            NameCard.Text = "Карта";
             // 
             // CardItem
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            Controls.Add(MainPanel);
+            Controls.Add(customPanel1);
             Margin = new System.Windows.Forms.Padding(2);
             Name = "CardItem";
-            Size = new System.Drawing.Size(461, 120);
-            MainPanel.ResumeLayout(false);
-            MainPanel.PerformLayout();
+            Size = new System.Drawing.Size(490, 150);
+            Load += CardItem_Load;
+            customPanel1.ResumeLayout(false);
+            customPanel1.PerformLayout();
             ResumeLayout(false);
         }
 
         #endregion
 
-        private ReaLTaiizor.Controls.BigLabel BalanceTarget;
-        private ReaLTaiizor.Controls.Panel MainPanel;
-        private ReaLTaiizor.Controls.BigLabel NumberTarget;
-        private ReaLTaiizor.Controls.BigLabel NameTarget;
-        private ReaLTaiizor.Controls.BigLabel StatusTarget;
+        private CustomPanel customPanel1;
+        private System.Windows.Forms.Label BalanceCard;
+        private System.Windows.Forms.Label NameCard;
+        private System.Windows.Forms.Label StatusCard;
+        private System.Windows.Forms.Label NumberPaymentCard;
     }
 }

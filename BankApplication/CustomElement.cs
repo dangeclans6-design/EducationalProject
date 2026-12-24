@@ -48,6 +48,11 @@ namespace BankApplication
 
             // ЕСЛИ НЕОБХОДИМО ТО ТУТ ДАЛЬШЕ ДОПИСЫВАТЬ PARENT!!!
         }
+
+        public static int Lerp(int start, int end, float speedAnim)
+        {
+            return (int)(start + (end - start) * speedAnim);
+        }
     }
 
     public class CustomFlatButton : Button
@@ -61,7 +66,15 @@ namespace BankApplication
         private Color mainColor = Color.FromArgb(50, 30, 50);
         private Color penColor = Color.FromArgb(50, 50, 50);
 
-        private readonly Timer hoverTimer = new() { Interval = 15 };
+        private Color mainForeColor;
+        private Color foreColorIsHover = Color.White;
+        private Color foreColorIsPressed = Color.White;
+
+        private Color currentColor;
+        private Color targetColor;
+        private readonly Timer hoverTimer = new();
+        private int intervalTimer = 15;
+        private float animationSpeed = 0.5f;
 
 
         [Category("Внешний вид")]
@@ -86,7 +99,11 @@ namespace BankApplication
             set
             {
                 if (mainColor == value) return;
+
                 mainColor = value;
+                currentColor = value;
+                targetColor = value;
+
                 Invalidate();
             }
         }
@@ -133,6 +150,63 @@ namespace BankApplication
             }
         }
 
+        [Category("Внешний вид")]
+        [Description("Цвет текста при наведении на кнопку")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public Color ForeColorIsHover
+        {
+            get => foreColorIsHover;
+            set
+            {
+                if (foreColorIsHover == value) return;
+                foreColorIsHover = value;
+                Invalidate();
+            }
+        }
+
+        [Category("Внешний вид")]
+        [Description("Цвет текста при нажатии на кнопку")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public Color ForeColorIsPressed
+        {
+            get => foreColorIsPressed;
+            set
+            {
+                if (foreColorIsPressed == value) return;
+                foreColorIsPressed = value;
+                Invalidate();
+            }
+        }
+
+        [Category("Внешний вид")]
+        [Description("Интервал таймера (от 10 до 30 мс.)")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public int IntervalTimer
+        {
+            get => intervalTimer;
+            set
+            {
+                if (value < 10 || value > 30) return;
+                intervalTimer = value;
+                hoverTimer.Interval = value;
+                Invalidate();
+            }
+        }
+
+        [Category("Внешний вид")]
+        [Description("Скорость анимации (от 0.05 до 0.5)")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public float AnimationSpeed
+        {
+            get => animationSpeed;
+            set
+            {
+                if (animationSpeed < 0.05f || animationSpeed > 0.5f) return;
+                animationSpeed = value;
+                Invalidate();
+            }
+        }
+
         public CustomFlatButton()
         {
             Width = 100;
@@ -146,6 +220,11 @@ namespace BankApplication
              ControlStyles.SupportsTransparentBackColor, true);
 
             BackColor = Color.Transparent;
+
+            currentColor = MainColor;
+            targetColor = MainColor;
+            hoverTimer.Interval = IntervalTimer;
+            hoverTimer.Tick += OnAnimationTick;
         }
 
         protected override void OnPaint(PaintEventArgs pevent)
@@ -164,8 +243,7 @@ namespace BankApplication
                 using var bgBrush = new SolidBrush(colorBrushBg);
                 using var bgPen = new Pen(colorBrushBg);
 
-                Color currentFillColor = isHover ? (isPressed ? ColorPressed : HoverColor) : MainColor;
-                using var brush = new SolidBrush(currentFillColor);
+                using var brush = new SolidBrush(currentColor);
                 using var pen = new Pen(PenColor);
 
                 g.FillRectangle(bgBrush, ClientRectangle);
@@ -182,11 +260,35 @@ namespace BankApplication
             }            
         }
 
+        private void OnAnimationTick(object sender, EventArgs e)
+        {
+            int r = UiHelper.Lerp(currentColor.R, targetColor.R, AnimationSpeed);
+            int g = UiHelper.Lerp(currentColor.G, targetColor.G, AnimationSpeed);
+            int b = UiHelper.Lerp(currentColor.B, targetColor.B, AnimationSpeed);
+
+            currentColor = Color.FromArgb(r, g, b);
+
+            if (Math.Abs(targetColor.R - r) <= 1 && Math.Abs(targetColor.G - g) <= 1 && Math.Abs(targetColor.B - b) <= 1)
+            {
+                currentColor = targetColor;
+                hoverTimer.Stop();
+            }
+
+            Invalidate();
+        }
+
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
 
             isHover = true;
+
+            mainForeColor = ForeColor;
+            ForeColor = ForeColorIsHover;
+
+            targetColor = HoverColor;
+            hoverTimer.Start();
+
             Invalidate();
         }
         protected override void OnMouseLeave(EventArgs e)
@@ -194,6 +296,13 @@ namespace BankApplication
             base.OnMouseLeave(e);
 
             isHover = false;
+            isPressed = false;
+
+            ForeColor = mainForeColor;
+
+            targetColor = MainColor;
+            hoverTimer.Start();
+
             Invalidate();
         }
         protected override void OnMouseDown(MouseEventArgs mevent)
@@ -203,6 +312,12 @@ namespace BankApplication
             if (mevent.Button == MouseButtons.Left)
             {
                 isPressed = true;
+
+                ForeColor = ForeColorIsPressed;
+
+                targetColor = ColorPressed;
+                hoverTimer.Start();
+
                 Invalidate();
             }
         }
@@ -211,6 +326,12 @@ namespace BankApplication
             base.OnMouseUp(mevent);
 
             isPressed = false;
+
+            ForeColor = isHover ? ForeColorIsHover : mainForeColor;
+            targetColor = isHover ? HoverColor : MainColor;
+
+            hoverTimer.Start();
+
             Invalidate();
         }
 

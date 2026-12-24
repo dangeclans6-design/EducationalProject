@@ -32,13 +32,15 @@ namespace BankApplication
         {
             bigLabel3 = new ReaLTaiizor.Controls.BigLabel();
             metroListBox1 = new ReaLTaiizor.Controls.MetroListBox();
-            metroControlBox1 = new ReaLTaiizor.Controls.MetroControlBox();
+            ControlBox = new ReaLTaiizor.Controls.MetroControlBox();
             bigLabel1 = new ReaLTaiizor.Controls.BigLabel();
             cyberGroupBox2 = new ReaLTaiizor.Controls.CyberGroupBox();
-            AccountSettingsButton = new ReaLTaiizor.Controls.NightButton();
-            InformationButton = new ReaLTaiizor.Controls.NightButton();
-            ExitButton = new ReaLTaiizor.Controls.NightButton();
             FinancialButton = new CustomFlatButton();
+            AccountSettingsButton = new CustomFlatButton();
+            InformationButton = new CustomFlatButton();
+            ExitButton = new CustomFlatButton();
+            Panel1 = new CustomPanel();
+            bigLabel2 = new ReaLTaiizor.Controls.BigLabel();
             cyberGroupBox2.SuspendLayout();
             SuspendLayout();
             // 
@@ -83,32 +85,32 @@ namespace BankApplication
             metroListBox1.ThemeAuthor = "Taiizor";
             metroListBox1.ThemeName = "MetroLight";
             // 
-            // metroControlBox1
+            // ControlBox
             // 
-            metroControlBox1.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            metroControlBox1.CloseHoverBackColor = System.Drawing.Color.FromArgb(183, 40, 40);
-            metroControlBox1.CloseHoverForeColor = System.Drawing.Color.White;
-            metroControlBox1.CloseNormalForeColor = System.Drawing.Color.Gray;
-            metroControlBox1.DefaultLocation = ReaLTaiizor.Enum.Metro.LocationType.Normal;
-            metroControlBox1.DisabledForeColor = System.Drawing.Color.DimGray;
-            metroControlBox1.IsDerivedStyle = true;
-            metroControlBox1.Location = new System.Drawing.Point(1199, -3);
-            metroControlBox1.MaximizeBox = true;
-            metroControlBox1.MaximizeHoverBackColor = System.Drawing.Color.FromArgb(238, 238, 238);
-            metroControlBox1.MaximizeHoverForeColor = System.Drawing.Color.Gray;
-            metroControlBox1.MaximizeNormalForeColor = System.Drawing.Color.Gray;
-            metroControlBox1.MinimizeBox = true;
-            metroControlBox1.MinimizeHoverBackColor = System.Drawing.Color.FromArgb(238, 238, 238);
-            metroControlBox1.MinimizeHoverForeColor = System.Drawing.Color.Gray;
-            metroControlBox1.MinimizeNormalForeColor = System.Drawing.Color.Gray;
-            metroControlBox1.Name = "metroControlBox1";
-            metroControlBox1.Size = new System.Drawing.Size(100, 25);
-            metroControlBox1.Style = ReaLTaiizor.Enum.Metro.Style.Light;
-            metroControlBox1.StyleManager = null;
-            metroControlBox1.TabIndex = 87;
-            metroControlBox1.Text = "metroControlBox1";
-            metroControlBox1.ThemeAuthor = "Taiizor";
-            metroControlBox1.ThemeName = "MetroLight";
+            ControlBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            ControlBox.CloseHoverBackColor = System.Drawing.Color.FromArgb(183, 40, 40);
+            ControlBox.CloseHoverForeColor = System.Drawing.Color.White;
+            ControlBox.CloseNormalForeColor = System.Drawing.Color.Gray;
+            ControlBox.DefaultLocation = ReaLTaiizor.Enum.Metro.LocationType.Normal;
+            ControlBox.DisabledForeColor = System.Drawing.Color.DimGray;
+            ControlBox.IsDerivedStyle = true;
+            ControlBox.Location = new System.Drawing.Point(1199, -3);
+            ControlBox.MaximizeBox = true;
+            ControlBox.MaximizeHoverBackColor = System.Drawing.Color.FromArgb(238, 238, 238);
+            ControlBox.MaximizeHoverForeColor = System.Drawing.Color.Gray;
+            ControlBox.MaximizeNormalForeColor = System.Drawing.Color.Gray;
+            ControlBox.MinimizeBox = true;
+            ControlBox.MinimizeHoverBackColor = System.Drawing.Color.FromArgb(238, 238, 238);
+            ControlBox.MinimizeHoverForeColor = System.Drawing.Color.Gray;
+            ControlBox.MinimizeNormalForeColor = System.Drawing.Color.Gray;
+            ControlBox.Name = "ControlBox";
+            ControlBox.Size = new System.Drawing.Size(100, 25);
+            ControlBox.Style = ReaLTaiizor.Enum.Metro.Style.Light;
+            ControlBox.StyleManager = null;
+            ControlBox.TabIndex = 87;
+            ControlBox.Text = "metroControlBox1";
+            ControlBox.ThemeAuthor = "Taiizor";
+            ControlBox.ThemeName = "MetroLight";
             // 
             // bigLabel1
             // 
@@ -155,80 +157,18 @@ namespace BankApplication
             cyberGroupBox2.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
             cyberGroupBox2.Timer_RGB = 300;
             // 
-            // AccountSettingsButton
-            // 
-            AccountSettingsButton.BackColor = System.Drawing.Color.Transparent;
-            AccountSettingsButton.DialogResult = System.Windows.Forms.DialogResult.None;
-            AccountSettingsButton.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
-            AccountSettingsButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
-            AccountSettingsButton.HoverBackColor = System.Drawing.Color.FromArgb(50, 242, 93, 89);
-            AccountSettingsButton.HoverForeColor = System.Drawing.Color.White;
-            AccountSettingsButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            AccountSettingsButton.Location = new System.Drawing.Point(15, 280);
-            AccountSettingsButton.MinimumSize = new System.Drawing.Size(144, 47);
-            AccountSettingsButton.Name = "AccountSettingsButton";
-            AccountSettingsButton.NormalBackColor = System.Drawing.Color.FromArgb(242, 93, 89);
-            AccountSettingsButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-            AccountSettingsButton.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
-            AccountSettingsButton.PressedForeColor = System.Drawing.Color.White;
-            AccountSettingsButton.Radius = 20;
-            AccountSettingsButton.Size = new System.Drawing.Size(193, 67);
-            AccountSettingsButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            AccountSettingsButton.TabIndex = 96;
-            AccountSettingsButton.Text = "Настрйоки";
-            // 
-            // InformationButton
-            // 
-            InformationButton.BackColor = System.Drawing.Color.Transparent;
-            InformationButton.DialogResult = System.Windows.Forms.DialogResult.None;
-            InformationButton.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
-            InformationButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
-            InformationButton.HoverBackColor = System.Drawing.Color.FromArgb(50, 242, 93, 89);
-            InformationButton.HoverForeColor = System.Drawing.Color.White;
-            InformationButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            InformationButton.Location = new System.Drawing.Point(15, 378);
-            InformationButton.MinimumSize = new System.Drawing.Size(144, 47);
-            InformationButton.Name = "InformationButton";
-            InformationButton.NormalBackColor = System.Drawing.Color.FromArgb(242, 93, 89);
-            InformationButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-            InformationButton.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
-            InformationButton.PressedForeColor = System.Drawing.Color.White;
-            InformationButton.Radius = 20;
-            InformationButton.Size = new System.Drawing.Size(193, 67);
-            InformationButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            InformationButton.TabIndex = 97;
-            InformationButton.Text = "Информация";
-            // 
-            // ExitButton
-            // 
-            ExitButton.BackColor = System.Drawing.Color.Transparent;
-            ExitButton.DialogResult = System.Windows.Forms.DialogResult.None;
-            ExitButton.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
-            ExitButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
-            ExitButton.HoverBackColor = System.Drawing.Color.FromArgb(50, 242, 93, 89);
-            ExitButton.HoverForeColor = System.Drawing.Color.White;
-            ExitButton.InterpolationType = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            ExitButton.Location = new System.Drawing.Point(15, 481);
-            ExitButton.MinimumSize = new System.Drawing.Size(144, 47);
-            ExitButton.Name = "ExitButton";
-            ExitButton.NormalBackColor = System.Drawing.Color.FromArgb(242, 93, 89);
-            ExitButton.PixelOffsetType = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-            ExitButton.PressedBackColor = System.Drawing.Color.FromArgb(100, 242, 93, 89);
-            ExitButton.PressedForeColor = System.Drawing.Color.White;
-            ExitButton.Radius = 20;
-            ExitButton.Size = new System.Drawing.Size(193, 67);
-            ExitButton.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            ExitButton.TabIndex = 98;
-            ExitButton.Text = "Выход";
-            // 
             // FinancialButton
             // 
+            FinancialButton.AnimationSpeed = 0.08F;
             FinancialButton.BackColor = System.Drawing.Color.Transparent;
             FinancialButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
             FinancialButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
             FinancialButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            FinancialButton.ForeColorIsHover = System.Drawing.Color.White;
+            FinancialButton.ForeColorIsPressed = System.Drawing.Color.White;
             FinancialButton.HoverColor = System.Drawing.Color.FromArgb(65, 65, 70);
-            FinancialButton.Location = new System.Drawing.Point(15, 182);
+            FinancialButton.IntervalTimer = 15;
+            FinancialButton.Location = new System.Drawing.Point(15, 178);
             FinancialButton.MainColor = System.Drawing.Color.Black;
             FinancialButton.Name = "FinancialButton";
             FinancialButton.PenColor = System.Drawing.Color.Black;
@@ -239,21 +179,114 @@ namespace BankApplication
             FinancialButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             FinancialButton.UseVisualStyleBackColor = false;
             // 
+            // AccountSettingsButton
+            // 
+            AccountSettingsButton.AnimationSpeed = 0.08F;
+            AccountSettingsButton.BackColor = System.Drawing.Color.Transparent;
+            AccountSettingsButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
+            AccountSettingsButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
+            AccountSettingsButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            AccountSettingsButton.ForeColorIsHover = System.Drawing.Color.White;
+            AccountSettingsButton.ForeColorIsPressed = System.Drawing.Color.White;
+            AccountSettingsButton.HoverColor = System.Drawing.Color.FromArgb(65, 65, 70);
+            AccountSettingsButton.IntervalTimer = 15;
+            AccountSettingsButton.Location = new System.Drawing.Point(18, 251);
+            AccountSettingsButton.MainColor = System.Drawing.Color.Black;
+            AccountSettingsButton.Name = "AccountSettingsButton";
+            AccountSettingsButton.PenColor = System.Drawing.Color.Black;
+            AccountSettingsButton.Radius = 12;
+            AccountSettingsButton.Size = new System.Drawing.Size(200, 67);
+            AccountSettingsButton.TabIndex = 100;
+            AccountSettingsButton.Text = "Настройки";
+            AccountSettingsButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            AccountSettingsButton.UseVisualStyleBackColor = false;
+            // 
+            // InformationButton
+            // 
+            InformationButton.AnimationSpeed = 0.08F;
+            InformationButton.BackColor = System.Drawing.Color.Transparent;
+            InformationButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
+            InformationButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
+            InformationButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            InformationButton.ForeColorIsHover = System.Drawing.Color.White;
+            InformationButton.ForeColorIsPressed = System.Drawing.Color.White;
+            InformationButton.HoverColor = System.Drawing.Color.FromArgb(65, 65, 70);
+            InformationButton.IntervalTimer = 15;
+            InformationButton.Location = new System.Drawing.Point(15, 324);
+            InformationButton.MainColor = System.Drawing.Color.Black;
+            InformationButton.Name = "InformationButton";
+            InformationButton.PenColor = System.Drawing.Color.Black;
+            InformationButton.Radius = 12;
+            InformationButton.Size = new System.Drawing.Size(200, 67);
+            InformationButton.TabIndex = 101;
+            InformationButton.Text = "Информация";
+            InformationButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            InformationButton.UseVisualStyleBackColor = false;
+            // 
+            // ExitButton
+            // 
+            ExitButton.AnimationSpeed = 0.08F;
+            ExitButton.BackColor = System.Drawing.Color.Transparent;
+            ExitButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
+            ExitButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
+            ExitButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            ExitButton.ForeColorIsHover = System.Drawing.Color.White;
+            ExitButton.ForeColorIsPressed = System.Drawing.Color.White;
+            ExitButton.HoverColor = System.Drawing.Color.FromArgb(65, 65, 70);
+            ExitButton.IntervalTimer = 15;
+            ExitButton.Location = new System.Drawing.Point(18, 397);
+            ExitButton.MainColor = System.Drawing.Color.Black;
+            ExitButton.Name = "ExitButton";
+            ExitButton.PenColor = System.Drawing.Color.Black;
+            ExitButton.Radius = 12;
+            ExitButton.Size = new System.Drawing.Size(200, 67);
+            ExitButton.TabIndex = 102;
+            ExitButton.Text = "Выход";
+            ExitButton.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            ExitButton.UseVisualStyleBackColor = false;
+            // 
+            // Panel1
+            // 
+            Panel1.BackColor = System.Drawing.Color.Transparent;
+            Panel1.ForeColor = System.Drawing.Color.FromArgb(10, 10, 10);
+            Panel1.Location = new System.Drawing.Point(224, 28);
+            Panel1.MainColor = System.Drawing.Color.FromArgb(10, 10, 10);
+            Panel1.Name = "Panel1";
+            Panel1.PenColor = System.Drawing.Color.FromArgb(50, 50, 50);
+            Panel1.Radius = 20;
+            Panel1.Size = new System.Drawing.Size(1061, 585);
+            Panel1.TabIndex = 103;
+            // 
+            // bigLabel2
+            // 
+            bigLabel2.AutoSize = true;
+            bigLabel2.BackColor = System.Drawing.Color.Transparent;
+            bigLabel2.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
+            bigLabel2.ForeColor = System.Drawing.Color.Azure;
+            bigLabel2.Location = new System.Drawing.Point(18, 584);
+            bigLabel2.Name = "bigLabel2";
+            bigLabel2.Size = new System.Drawing.Size(70, 32);
+            bigLabel2.TabIndex = 104;
+            bigLabel2.Text = "v. 0.0";
+            // 
             // ClientMenu
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(10F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackgroundColor = System.Drawing.Color.Black;
             ClientSize = new System.Drawing.Size(1300, 628);
-            Controls.Add(FinancialButton);
+            Controls.Add(bigLabel2);
+            Controls.Add(Panel1);
             Controls.Add(ExitButton);
             Controls.Add(InformationButton);
             Controls.Add(AccountSettingsButton);
+            Controls.Add(FinancialButton);
             Controls.Add(cyberGroupBox2);
-            Controls.Add(metroControlBox1);
+            Controls.Add(ControlBox);
             Controls.Add(metroListBox1);
             Controls.Add(bigLabel3);
-            MinimumSize = new System.Drawing.Size(261, 61);
+            MaximumSize = new System.Drawing.Size(1300, 628);
+            MinimumSize = new System.Drawing.Size(1300, 628);
             Name = "ClientMenu";
             SmallLineColor1 = System.Drawing.Color.Black;
             SmallLineColor2 = System.Drawing.Color.Black;
@@ -261,6 +294,8 @@ namespace BankApplication
             TextColor = System.Drawing.Color.White;
             ThemeName = "MetroDark";
             TransparencyKey = System.Drawing.Color.Fuchsia;
+            FormClosed += ClientMenu_FormClosed;
+            Load += ClientMenu_Load;
             cyberGroupBox2.ResumeLayout(false);
             cyberGroupBox2.PerformLayout();
             ResumeLayout(false);
@@ -271,12 +306,15 @@ namespace BankApplication
         private ReaLTaiizor.Controls.BigLabel bigLabel3;
         private ReaLTaiizor.Controls.CyberButton MyCardButton;
         private ReaLTaiizor.Controls.MetroListBox metroListBox1;
-        private ReaLTaiizor.Controls.MetroControlBox metroControlBox1;
+        private ReaLTaiizor.Controls.MetroControlBox ControlBox;
         private ReaLTaiizor.Controls.BigLabel bigLabel1;
         private ReaLTaiizor.Controls.CyberGroupBox cyberGroupBox2;
-        private ReaLTaiizor.Controls.NightButton AccountSettingsButton;
-        private ReaLTaiizor.Controls.NightButton InformationButton;
-        private ReaLTaiizor.Controls.NightButton ExitButton;
+        private ReaLTaiizor.Controls.NightButton gdhgdfg;
         private CustomFlatButton FinancialButton;
+        private CustomFlatButton AccountSettingsButton;
+        private CustomFlatButton InformationButton;
+        private CustomFlatButton ExitButton;
+        private CustomPanel Panel1;
+        private ReaLTaiizor.Controls.BigLabel bigLabel2;
     }
 }

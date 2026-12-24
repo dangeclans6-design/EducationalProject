@@ -190,7 +190,7 @@ namespace BankApplication
         #region Reason
         public static void TryReason(string text)
         {
-            if (string.IsNullOrWhiteSpace(text)) throw new Exception("Поле не может быть пустым!");
+            if (string.IsNullOrWhiteSpace(text)) throw new Exception("Укажите причину!");
 
             foreach (char symb in text)
             {

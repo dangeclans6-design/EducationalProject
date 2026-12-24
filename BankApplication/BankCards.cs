@@ -418,7 +418,7 @@ namespace BankApplication
 
         public int Id { get; init;  }                                                   // Id счета в БД
         public int ClientId { get; init; }                                              // Id владельца счета
-        public string Name => $"Расчетный счет *{AccountNumber[16..]}";                 // Имя
+        public string Name => $"Счет *{AccountNumber[16..]}";                 // Имя
         public Currency Currency { get; internal set; }                                 // Валюта счета
         public AccountStatus Status { get; private set; }                               // Состояние счета
         public string Reason { get; private set; }                                      // Причина статуса
