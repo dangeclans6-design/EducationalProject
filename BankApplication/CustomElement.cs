@@ -62,7 +62,7 @@ namespace BankApplication
         private bool isPressed = false;
 
         private Color hoverColor = Color.FromArgb(65, 65, 70);
-        private Color colorPressed = Color.FromArgb(100, 100, 100);
+        private Color pressedColor = Color.FromArgb(100, 100, 100);
         private Color mainColor = Color.FromArgb(50, 30, 50);
         private Color penColor = Color.FromArgb(50, 50, 50);
 
@@ -139,13 +139,13 @@ namespace BankApplication
         [Category("Внешний вид")]
         [Description("Цвет кнопки при нажатии на неё")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-        public Color ColorPressed
+        public Color PressedColor
         {
-            get => colorPressed;
+            get => pressedColor;
             set
             {
-                if (colorPressed == value) return;
-                colorPressed = value;
+                if (pressedColor == value) return;
+                pressedColor = value;
                 Invalidate();
             }
         }
@@ -315,7 +315,7 @@ namespace BankApplication
 
                 ForeColor = ForeColorIsPressed;
 
-                targetColor = ColorPressed;
+                targetColor = PressedColor;
                 hoverTimer.Start();
 
                 Invalidate();

@@ -164,10 +164,13 @@ namespace BankApplication
         }
         #endregion
 
-        private void ClientMenu_Load(object sender, EventArgs e)
+        private void RenderCards()
         {
-            int step = 20;
+            int step = 90;
             int padding = 20;
+
+            Panel1.SuspendLayout();
+
             foreach (BankCard card in CurrentClient.Cards)
             {
                 var cardItem = new CardItem(card)
@@ -178,6 +181,13 @@ namespace BankApplication
                 Panel1.Controls.Add(cardItem);
                 step += (cardItem.Height + 20);
             }
+
+            Panel1.ResumeLayout();
+        }
+
+        private void ClientMenu_Load(object sender, EventArgs e)
+        {
+            RenderCards();
         }
 
         private void ClientMenu_FormClosed(object sender, FormClosedEventArgs e)

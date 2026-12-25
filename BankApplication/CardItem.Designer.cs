@@ -28,35 +28,35 @@
         /// </summary>
         private void InitializeComponent()
         {
-            customPanel1 = new CustomPanel();
+            Panel1 = new CustomPanel();
             NumberPaymentCard = new System.Windows.Forms.Label();
             StatusCard = new System.Windows.Forms.Label();
             BalanceCard = new System.Windows.Forms.Label();
             NameCard = new System.Windows.Forms.Label();
-            customPanel1.SuspendLayout();
+            Panel1.SuspendLayout();
             SuspendLayout();
             // 
-            // customPanel1
+            // Panel1
             // 
-            customPanel1.BackColor = System.Drawing.Color.Transparent;
-            customPanel1.Controls.Add(NumberPaymentCard);
-            customPanel1.Controls.Add(StatusCard);
-            customPanel1.Controls.Add(BalanceCard);
-            customPanel1.Controls.Add(NameCard);
-            customPanel1.Location = new System.Drawing.Point(0, 0);
-            customPanel1.MainColor = System.Drawing.Color.Black;
-            customPanel1.Name = "customPanel1";
-            customPanel1.PenColor = System.Drawing.Color.FromArgb(50, 50, 50);
-            customPanel1.Radius = 10;
-            customPanel1.Size = new System.Drawing.Size(490, 150);
-            customPanel1.TabIndex = 0;
+            Panel1.BackColor = System.Drawing.Color.Transparent;
+            Panel1.Controls.Add(NumberPaymentCard);
+            Panel1.Controls.Add(StatusCard);
+            Panel1.Controls.Add(BalanceCard);
+            Panel1.Controls.Add(NameCard);
+            Panel1.Location = new System.Drawing.Point(0, 0);
+            Panel1.MainColor = System.Drawing.Color.Black;
+            Panel1.Name = "Panel1";
+            Panel1.PenColor = System.Drawing.Color.FromArgb(50, 50, 50);
+            Panel1.Radius = 10;
+            Panel1.Size = new System.Drawing.Size(570, 150);
+            Panel1.TabIndex = 0;
             // 
             // NumberPaymentCard
             // 
             NumberPaymentCard.AutoSize = true;
             NumberPaymentCard.Font = new System.Drawing.Font("Segoe UI Semibold", 14F, System.Drawing.FontStyle.Bold);
             NumberPaymentCard.ForeColor = System.Drawing.Color.Beige;
-            NumberPaymentCard.Location = new System.Drawing.Point(19, 85);
+            NumberPaymentCard.Location = new System.Drawing.Point(16, 80);
             NumberPaymentCard.Name = "NumberPaymentCard";
             NumberPaymentCard.Size = new System.Drawing.Size(53, 25);
             NumberPaymentCard.TabIndex = 3;
@@ -67,7 +67,7 @@
             StatusCard.AutoSize = true;
             StatusCard.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold);
             StatusCard.ForeColor = System.Drawing.Color.Beige;
-            StatusCard.Location = new System.Drawing.Point(337, 78);
+            StatusCard.Location = new System.Drawing.Point(413, 73);
             StatusCard.Name = "StatusCard";
             StatusCard.Size = new System.Drawing.Size(85, 32);
             StatusCard.TabIndex = 2;
@@ -89,7 +89,7 @@
             NameCard.AutoSize = true;
             NameCard.Font = new System.Drawing.Font("Segoe UI Semibold", 14F, System.Drawing.FontStyle.Bold);
             NameCard.ForeColor = System.Drawing.Color.Beige;
-            NameCard.Location = new System.Drawing.Point(19, 61);
+            NameCard.Location = new System.Drawing.Point(16, 56);
             NameCard.Name = "NameCard";
             NameCard.Size = new System.Drawing.Size(63, 25);
             NameCard.TabIndex = 0;
@@ -99,19 +99,19 @@
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            Controls.Add(customPanel1);
+            Controls.Add(Panel1);
             Margin = new System.Windows.Forms.Padding(2);
             Name = "CardItem";
-            Size = new System.Drawing.Size(490, 150);
+            Size = new System.Drawing.Size(570, 150);
             Load += CardItem_Load;
-            customPanel1.ResumeLayout(false);
-            customPanel1.PerformLayout();
+            Panel1.ResumeLayout(false);
+            Panel1.PerformLayout();
             ResumeLayout(false);
         }
 
         #endregion
 
-        private CustomPanel customPanel1;
+        private CustomPanel Panel1;
         private System.Windows.Forms.Label BalanceCard;
         private System.Windows.Forms.Label NameCard;
         private System.Windows.Forms.Label StatusCard;

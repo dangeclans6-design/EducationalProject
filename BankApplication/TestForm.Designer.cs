@@ -76,7 +76,7 @@
             // 
             customFlatButton1.AnimationSpeed = 0.2F;
             customFlatButton1.BackColor = System.Drawing.Color.Transparent;
-            customFlatButton1.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
+            customFlatButton1.PressedColor = System.Drawing.Color.FromArgb(100, 100, 100);
             customFlatButton1.ForeColor = System.Drawing.Color.White;
             customFlatButton1.ForeColorIsHover = System.Drawing.Color.FromArgb(255, 192, 255);
             customFlatButton1.ForeColorIsPressed = System.Drawing.Color.FromArgb(0, 64, 0);

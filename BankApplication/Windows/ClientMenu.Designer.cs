@@ -40,8 +40,11 @@ namespace BankApplication
             InformationButton = new CustomFlatButton();
             ExitButton = new CustomFlatButton();
             Panel1 = new CustomPanel();
+            customFlatButton2 = new CustomFlatButton();
+            customFlatButton1 = new CustomFlatButton();
             bigLabel2 = new ReaLTaiizor.Controls.BigLabel();
             cyberGroupBox2.SuspendLayout();
+            Panel1.SuspendLayout();
             SuspendLayout();
             // 
             // bigLabel3
@@ -161,7 +164,6 @@ namespace BankApplication
             // 
             FinancialButton.AnimationSpeed = 0.08F;
             FinancialButton.BackColor = System.Drawing.Color.Transparent;
-            FinancialButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
             FinancialButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
             FinancialButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
             FinancialButton.ForeColorIsHover = System.Drawing.Color.White;
@@ -172,6 +174,7 @@ namespace BankApplication
             FinancialButton.MainColor = System.Drawing.Color.Black;
             FinancialButton.Name = "FinancialButton";
             FinancialButton.PenColor = System.Drawing.Color.Black;
+            FinancialButton.PressedColor = System.Drawing.Color.FromArgb(100, 100, 100);
             FinancialButton.Radius = 12;
             FinancialButton.Size = new System.Drawing.Size(200, 67);
             FinancialButton.TabIndex = 99;
@@ -183,7 +186,6 @@ namespace BankApplication
             // 
             AccountSettingsButton.AnimationSpeed = 0.08F;
             AccountSettingsButton.BackColor = System.Drawing.Color.Transparent;
-            AccountSettingsButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
             AccountSettingsButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
             AccountSettingsButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
             AccountSettingsButton.ForeColorIsHover = System.Drawing.Color.White;
@@ -194,6 +196,7 @@ namespace BankApplication
             AccountSettingsButton.MainColor = System.Drawing.Color.Black;
             AccountSettingsButton.Name = "AccountSettingsButton";
             AccountSettingsButton.PenColor = System.Drawing.Color.Black;
+            AccountSettingsButton.PressedColor = System.Drawing.Color.FromArgb(100, 100, 100);
             AccountSettingsButton.Radius = 12;
             AccountSettingsButton.Size = new System.Drawing.Size(200, 67);
             AccountSettingsButton.TabIndex = 100;
@@ -205,7 +208,6 @@ namespace BankApplication
             // 
             InformationButton.AnimationSpeed = 0.08F;
             InformationButton.BackColor = System.Drawing.Color.Transparent;
-            InformationButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
             InformationButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
             InformationButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
             InformationButton.ForeColorIsHover = System.Drawing.Color.White;
@@ -216,6 +218,7 @@ namespace BankApplication
             InformationButton.MainColor = System.Drawing.Color.Black;
             InformationButton.Name = "InformationButton";
             InformationButton.PenColor = System.Drawing.Color.Black;
+            InformationButton.PressedColor = System.Drawing.Color.FromArgb(100, 100, 100);
             InformationButton.Radius = 12;
             InformationButton.Size = new System.Drawing.Size(200, 67);
             InformationButton.TabIndex = 101;
@@ -227,7 +230,6 @@ namespace BankApplication
             // 
             ExitButton.AnimationSpeed = 0.08F;
             ExitButton.BackColor = System.Drawing.Color.Transparent;
-            ExitButton.ColorPressed = System.Drawing.Color.FromArgb(100, 100, 100);
             ExitButton.Font = new System.Drawing.Font("Segoe UI Semibold", 20F, System.Drawing.FontStyle.Bold);
             ExitButton.ForeColor = System.Drawing.SystemColors.WindowFrame;
             ExitButton.ForeColorIsHover = System.Drawing.Color.White;
@@ -238,6 +240,7 @@ namespace BankApplication
             ExitButton.MainColor = System.Drawing.Color.Black;
             ExitButton.Name = "ExitButton";
             ExitButton.PenColor = System.Drawing.Color.Black;
+            ExitButton.PressedColor = System.Drawing.Color.FromArgb(100, 100, 100);
             ExitButton.Radius = 12;
             ExitButton.Size = new System.Drawing.Size(200, 67);
             ExitButton.TabIndex = 102;
@@ -248,6 +251,8 @@ namespace BankApplication
             // Panel1
             // 
             Panel1.BackColor = System.Drawing.Color.Transparent;
+            Panel1.Controls.Add(customFlatButton2);
+            Panel1.Controls.Add(customFlatButton1);
             Panel1.ForeColor = System.Drawing.Color.FromArgb(10, 10, 10);
             Panel1.Location = new System.Drawing.Point(224, 28);
             Panel1.MainColor = System.Drawing.Color.FromArgb(10, 10, 10);
@@ -256,6 +261,50 @@ namespace BankApplication
             Panel1.Radius = 20;
             Panel1.Size = new System.Drawing.Size(1061, 585);
             Panel1.TabIndex = 103;
+            // 
+            // customFlatButton2
+            // 
+            customFlatButton2.AnimationSpeed = 0.08F;
+            customFlatButton2.BackColor = System.Drawing.Color.Transparent;
+            customFlatButton2.Font = new System.Drawing.Font("Segoe UI Semibold", 15.75F, System.Drawing.FontStyle.Bold);
+            customFlatButton2.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            customFlatButton2.ForeColorIsHover = System.Drawing.Color.White;
+            customFlatButton2.ForeColorIsPressed = System.Drawing.Color.White;
+            customFlatButton2.HoverColor = System.Drawing.Color.FromArgb(65, 65, 70);
+            customFlatButton2.IntervalTimer = 15;
+            customFlatButton2.Location = new System.Drawing.Point(163, 12);
+            customFlatButton2.MainColor = System.Drawing.Color.FromArgb(10, 10, 10);
+            customFlatButton2.Name = "customFlatButton2";
+            customFlatButton2.PenColor = System.Drawing.Color.FromArgb(10, 10, 10);
+            customFlatButton2.PressedColor = System.Drawing.Color.FromArgb(100, 100, 100);
+            customFlatButton2.Radius = 6;
+            customFlatButton2.Size = new System.Drawing.Size(118, 41);
+            customFlatButton2.TabIndex = 106;
+            customFlatButton2.Text = "Мои счета";
+            customFlatButton2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            customFlatButton2.UseVisualStyleBackColor = false;
+            // 
+            // customFlatButton1
+            // 
+            customFlatButton1.AnimationSpeed = 0.08F;
+            customFlatButton1.BackColor = System.Drawing.Color.Transparent;
+            customFlatButton1.Font = new System.Drawing.Font("Segoe UI Semibold", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 204);
+            customFlatButton1.ForeColor = System.Drawing.SystemColors.WindowFrame;
+            customFlatButton1.ForeColorIsHover = System.Drawing.Color.White;
+            customFlatButton1.ForeColorIsPressed = System.Drawing.Color.White;
+            customFlatButton1.HoverColor = System.Drawing.Color.FromArgb(65, 65, 70);
+            customFlatButton1.IntervalTimer = 15;
+            customFlatButton1.Location = new System.Drawing.Point(13, 12);
+            customFlatButton1.MainColor = System.Drawing.Color.FromArgb(10, 10, 10);
+            customFlatButton1.Name = "customFlatButton1";
+            customFlatButton1.PenColor = System.Drawing.Color.FromArgb(10, 10, 10);
+            customFlatButton1.PressedColor = System.Drawing.Color.FromArgb(100, 100, 100);
+            customFlatButton1.Radius = 6;
+            customFlatButton1.Size = new System.Drawing.Size(129, 41);
+            customFlatButton1.TabIndex = 105;
+            customFlatButton1.Text = "Мои карты";
+            customFlatButton1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            customFlatButton1.UseVisualStyleBackColor = false;
             // 
             // bigLabel2
             // 
@@ -298,6 +347,7 @@ namespace BankApplication
             Load += ClientMenu_Load;
             cyberGroupBox2.ResumeLayout(false);
             cyberGroupBox2.PerformLayout();
+            Panel1.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
         }
@@ -316,5 +366,7 @@ namespace BankApplication
         private CustomFlatButton ExitButton;
         private CustomPanel Panel1;
         private ReaLTaiizor.Controls.BigLabel bigLabel2;
+        private CustomFlatButton customFlatButton1;
+        private CustomFlatButton customFlatButton2;
     }
 }

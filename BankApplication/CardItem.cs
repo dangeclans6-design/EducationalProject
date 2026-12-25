@@ -13,8 +13,15 @@ namespace BankApplication
     public partial class CardItem : UserControl
     {
         private BankCard Card { get; init; }
-        private List<string> NameButtonForCard { get; } = ["Пополнить", "Оплатить", "Перевести", "Заблокировать"];
-        private List<string> NameButtonForPayment { get; } = ["Пополнить", "Оплатить", "Перевести", "Реквизиты", "Заблокировать"];
+        private readonly Font ButtonFont = new("Segoe UI", 10.5f);
+        private readonly (string Text, int Width)[] buttonsData =
+        [
+            ("Пополнить", 95),
+            ("Оплатить", 95),
+            ("Перевести", 95),
+            ("Реквизиты", 95),
+            ("Заблокировать", 115)
+        ];
 
 
         public CardItem(BankCard card)
@@ -80,6 +87,43 @@ namespace BankApplication
             #endregion            
         }
 
+        private void RenderButtonCard()
+        {
+            int x = 10;
+            int y = Panel1.Height - 34;
+
+            Panel1.SuspendLayout();
+
+            foreach (var (text, width) in buttonsData)
+            {                
+                bool isDanger = text == "Заблокировать";
+
+                var button = new CustomFlatButton()
+                {
+                    Text = text,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = ButtonFont,
+                    ForeColor = isDanger ? Color.IndianRed : Color.DimGray,
+                    Radius = 2,
+                    MainColor = Color.FromArgb(15, 15, 15),
+                    PenColor = Color.FromArgb(15, 15, 15),
+                    HoverColor = isDanger ? Color.FromArgb(130, 35, 35) : Color.FromArgb(50, 50, 58),
+                    PressedColor = Color.FromArgb(20, 20, 24),
+                    ForeColorIsHover = Color.White,
+                    ForeColorIsPressed = Color.White,
+                    AnimationSpeed = 0.12f,
+                    Size = new Size(width, 25),
+                    Location = new Point(x, y),
+                    Tag = text
+                };
+
+                Panel1.Controls.Add(button);
+                x += width + 13;
+            }
+
+            Panel1.ResumeLayout();
+        }
+
         private void CardItem_Load(object sender, EventArgs e)
         {
             try
@@ -100,6 +144,8 @@ namespace BankApplication
                     CardStatus.Closed => Color.Red,
                     _ => Color.White
                 };
+
+                RenderButtonCard();
             }
             catch (Exception ex)
             {
