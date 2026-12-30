@@ -635,7 +635,7 @@ namespace BankApplication
             get => cashbackRate;
             private set
             {
-                if (value < 0) throw new ArgumentOutOfRangeException(nameof(CashbackRate), "Свойство должно быть неотрицательным.");
+                if (value < 0 || value > 100) throw new ArgumentOutOfRangeException(nameof(CashbackRate), "Значение должно быть неотрицательным и не более 100.");
 
                 cashbackRate = value;
             }
@@ -645,12 +645,26 @@ namespace BankApplication
             get => minCashbackAmount;
             private set
             {
-                if (value < 0) throw new ArgumentOutOfRangeException(nameof(MinCashbackAmount), "Свойство должно быть неотрицательным.");
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(MinCashbackAmount), "Значение должно быть неотрицательным.");
 
                 minCashbackAmount = value;
             }
         }
 
+        public void SetCashbackRate(decimal amount)
+        {
+            if (amount < 0) return;
+            if (amount > 100) return;
+
+            CashbackRate = amount;
+        }
+
+        public void SetMinCashbackAmount(decimal amount)
+        {
+            if (amount < 0) return;
+
+            MinCashbackAmount = amount;
+        }
 
         public override BasePrepareTransfer PrepareTransfer(decimal amount, ITarget target)
         {
@@ -672,29 +686,14 @@ namespace BankApplication
     }
     #endregion
 
-    #region Каталог для оплаты
-    public interface IPayCatalog
+    #region Элемент каталога для оплаты
+    public class PayCatalog
     {
-        public int Id {  get; }
-        public string Name { get; }
-        public PaymentCategories CategoryType { get; }
-    }
-
-    public class PayCategories(int id, string name) : IPayCatalog
-    {
-        public int Id { get; } = id;        
-        public string Name { get; } = name;
-        public PaymentCategories CategoryType { get; } = (PaymentCategories)id;
-    }
-
-    public class PayCatalog(int id, int categories, int keyDraw, string name, PaymentAccount paymentAccount, string supportText) : IPayCatalog
-    {
-        public int Id { get; } = id;
-        public PaymentCategories CategoryType { get; } = (PaymentCategories)categories;
-        public int KeyDraw { get; } = keyDraw;
-        public string Name { get; } = name;
-        public PaymentAccount PaymentAccount { get; } = paymentAccount;
-        public string SupportText { get; } = supportText;
+        public int Id { get; init; }
+        public int KeyDraw { get; init; }
+        public string Name { get; init; }
+        public PaymentAccount PaymentAccount { get; init; }
+        public string SupportText { get; init; }
     }
     #endregion
 

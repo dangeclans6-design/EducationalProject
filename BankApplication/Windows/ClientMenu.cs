@@ -8,11 +8,13 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
+using System.Windows.Navigation;
 using static System.Windows.Forms.DataFormats;
 
 namespace BankApplication
@@ -27,8 +29,6 @@ namespace BankApplication
 
         private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
         private const int DWMWCP_ROUND = 2;
-
-        private readonly Client currentClient;
 
 
         public ClientMenu(Client currentClient)
@@ -169,16 +169,26 @@ namespace BankApplication
             int step = 90;
             int padding = 20;
 
+            foreach (var oldCard in Panel1.Controls.OfType<CardItem>()?.ToList())
+            {
+                Panel1.Controls.Remove(oldCard);
+                oldCard.Dispose();
+            }
+
+            if (CurrentClient.Cards == null) return;
+
             Panel1.SuspendLayout();
 
-            foreach (BankCard card in CurrentClient.Cards)
+            foreach (BankCard cards in CurrentClient.Cards)
             {
-                var cardItem = new CardItem(card)
+                var cardItem = new CardItem(cards)
                 {
                     Location = new Point(padding, step)
                 };
 
-                Panel1.Controls.Add(cardItem);
+                cardItem.ActionClicked += ItemButton_Click;
+
+                Panel1.Controls.Add(cardItem);                
                 step += (cardItem.Height + 20);
             }
 
@@ -188,6 +198,39 @@ namespace BankApplication
         private void ClientMenu_Load(object sender, EventArgs e)
         {
             RenderCards();
+        }
+
+        private void ItemButton_Click(BankCard card, TypeButtonCardItem typeAction)
+        {
+            switch (typeAction)
+            {
+                case TypeButtonCardItem.Replenish:
+                    {
+
+                        break;
+                    }                    
+                case TypeButtonCardItem.Pay:
+                    {
+                        if (card is not IPay payableCard) return;
+
+                        using var wp = new WindowPay(payableCard);
+                        wp.ShowDialog();
+
+                        break;
+                    }
+                case TypeButtonCardItem.Transfer:
+                    {
+                        break;
+                    }
+                case TypeButtonCardItem.Requisites:
+                    {
+                        break;
+                    }
+                case TypeButtonCardItem.BlockCard:
+                    {
+                        break;
+                    }
+            }
         }
 
         private void ClientMenu_FormClosed(object sender, FormClosedEventArgs e)

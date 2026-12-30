@@ -16,23 +16,23 @@ namespace BankApplication
 {
     public partial class WindowPay : MetroForm
     {
-        private ISource CurrentSource { get; }                                      // Источник
-        private List<IPayCatalog> PayCatalog { get; set; } = null;                    // Весь каталог
-        private List<PayCatalog> CurrentCatalog { get; set; } = null;                 // Текущий каталог (по выбранной категории)
-        private PaymentCategories? CurrentCategories { get; set; }                   // Текущаю категория
-        private Stack<int> History { get; set; } = [];                              // История
-        private int CurrentKeyDraw { get; set; }
+        private IPay Source { get; }                                      // Источник
+        //private List<IPayCatalog> PayCatalog { get; set; } = null;                    // Весь каталог
+        //private List<PayCatalog> CurrentCatalog { get; set; } = null;                 // Текущий каталог (по выбранной категории)
+        //private PaymentCategories? CurrentCategories { get; set; }                   // Текущаю категория
+        //private Stack<int> History { get; set; } = [];                              // История
+        //private int CurrentKeyDraw { get; set; }
 
 
         private int XPanelCategories { get; set; }
         private int YPanelCategories { get; set; }
 
-        public WindowPay(ISource currentSource)
+        public WindowPay(IPay source)
         {
             InitializeComponent();
             DoubleBuffered = true;
 
-            CurrentSource = currentSource;
+            Source = source;
 
             XPanelCategories = PanelCategories.Width;
             YPanelCategories = PanelCategories.Height;

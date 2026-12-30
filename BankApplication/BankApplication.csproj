@@ -34,8 +34,6 @@
     <Compile Remove="Windows\ShowNoti.Designer.cs" />
     <Compile Remove="Windows\TransferWindow.cs" />
     <Compile Remove="Windows\TransferWindow.Designer.cs" />
-    <Compile Remove="Windows\WindowPay.cs" />
-    <Compile Remove="Windows\WindowPay.Designer.cs" />
     <Compile Remove="Windows\WindowReplenish.cs" />
     <Compile Remove="Windows\WindowReplenish.Designer.cs" />
   </ItemGroup>
@@ -58,8 +56,6 @@
     <None Include="Windows\ShowNoti.Designer.cs" />
     <None Include="Windows\TransferWindow.cs" />
     <None Include="Windows\TransferWindow.Designer.cs" />
-    <None Include="Windows\WindowPay.cs" />
-    <None Include="Windows\WindowPay.Designer.cs" />
     <None Include="Windows\WindowReplenish.cs" />
     <None Include="Windows\WindowReplenish.Designer.cs" />
   </ItemGroup>

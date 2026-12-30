@@ -69,6 +69,15 @@ namespace BankApplication
         InternetAndTelevision = 2        // Интернет, ТВ и телефония
 
     }
+
+    public enum TypeButtonCardItem
+    {
+        Replenish = 0,
+        Pay = 1,
+        Transfer = 2,
+        Requisites = 3,
+        BlockCard = 4
+    }
     #endregion
 
     #region StructChangeDataClient

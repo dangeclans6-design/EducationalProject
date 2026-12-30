@@ -14,77 +14,22 @@ namespace BankApplication
     {
         private BankCard Card { get; init; }
         private readonly Font ButtonFont = new("Segoe UI", 10.5f);
-        private readonly (string Text, int Width)[] buttonsData =
+        private readonly (string Text, int Width, TypeButtonCardItem TypeAction)[] buttonsData =
         [
-            ("Пополнить", 95),
-            ("Оплатить", 95),
-            ("Перевести", 95),
-            ("Реквизиты", 95),
-            ("Заблокировать", 115)
+            ("Пополнить", 95, TypeButtonCardItem.Replenish),
+            ("Оплатить", 95, TypeButtonCardItem.Pay),
+            ("Перевести", 95, TypeButtonCardItem.Transfer),
+            ("Реквизиты", 95, TypeButtonCardItem.Requisites),
+            ("Заблокировать", 115, TypeButtonCardItem.BlockCard)
         ];
 
+        public event Action<BankCard, TypeButtonCardItem> ActionClicked;
 
         public CardItem(BankCard card)
         {
             InitializeComponent();
 
-            Card = card;
-
-            #region Отрисовка кнопок для карт
-            //if (currentItem is IBankCard card)
-            //{
-            //    NameTarget.Text = "Карта";
-            //    NumberTarget.Text = $"Номер: {card.CardNumber}";
-            //    BalanceTarget.Text = $"{card.Balance} ₽";
-            //    StatusTarget.Text = $"{card.Status}";
-
-            //    if (card.Status == CardStatus.Active) StatusTarget.ForeColor = Color.Green;
-            //    if (card.Status == CardStatus.Frozen) StatusTarget.ForeColor = Color.Tan;
-            //    if (card.Status == CardStatus.Closed) StatusTarget.ForeColor = Color.Red;
-
-            //    int walk = 10;
-            //    foreach (var nameButton in NameButtonForCard)
-            //    {
-            //        var button = new ReaLTaiizor.Controls.Button()
-            //        {
-            //            BackColor = Color.Transparent,
-            //            BorderColor = Color.FromArgb(32, 34, 37),
-            //            EnteredColor = Color.FromArgb(32, 34, 37),
-            //            EnteredBorderColor = nameButton switch
-            //            {
-            //                "Заблокировать" => Color.Maroon,
-            //                "Реквизиты" => Color.LightGray,
-            //                _ => Color.Tan
-            //            },
-            //            PressedBorderColor = nameButton switch
-            //            {
-            //                "Заблокировать" => Color.Maroon,
-            //                "Реквизиты" => Color.LightGray,
-            //                _ => Color.Tan
-            //            },
-            //            PressedColor = nameButton switch
-            //            {
-            //                "Заблокировать" => Color.Maroon,
-            //                "Реквизиты" => Color.LightGray,
-            //                _ => Color.Tan
-            //            },
-
-            //            Size = new Size(103, 30),
-            //            Text = nameButton,
-            //            Font = new Font("Segoe UI", 10f),
-
-            //            Tag = nameButton,
-            //        };
-
-            //        button.Location = new Point(walk, height - button.Size.Height - 10);
-            //        button.Click += CardItemButton_Click;
-
-            //        MainPanel.Controls.Add(button);
-            //        walk += button.Size.Width + 10; // Шаг кнопки 
-            //    }
-
-            //}
-            #endregion            
+            Card = card;            
         }
 
         private void RenderButtonCard()
@@ -94,7 +39,7 @@ namespace BankApplication
 
             Panel1.SuspendLayout();
 
-            foreach (var (text, width) in buttonsData)
+            foreach (var (text, width, typeAction) in buttonsData)
             {                
                 bool isDanger = text == "Заблокировать";
 
@@ -103,8 +48,8 @@ namespace BankApplication
                     Text = text,
                     TextAlign = ContentAlignment.MiddleCenter,
                     Font = ButtonFont,
-                    ForeColor = isDanger ? Color.IndianRed : Color.DimGray,
-                    Radius = 2,
+                    ForeColor = isDanger ? Color.IndianRed : Color.Gainsboro,
+                    Radius = 4,
                     MainColor = Color.FromArgb(15, 15, 15),
                     PenColor = Color.FromArgb(15, 15, 15),
                     HoverColor = isDanger ? Color.FromArgb(130, 35, 35) : Color.FromArgb(50, 50, 58),
@@ -114,14 +59,20 @@ namespace BankApplication
                     AnimationSpeed = 0.12f,
                     Size = new Size(width, 25),
                     Location = new Point(x, y),
-                    Tag = text
                 };
 
-                Panel1.Controls.Add(button);
+                button.Click += (s, e) => ActionClicked?.Invoke(Card, typeAction);
+
+                Panel1.Controls.Add(button);                
                 x += width + 13;
             }
 
             Panel1.ResumeLayout();
+        }
+
+        private void TestFunc(object s, EventArgs e)
+        {
+            
         }
 
         private void CardItem_Load(object sender, EventArgs e)
@@ -151,40 +102,6 @@ namespace BankApplication
             {
                 MessageBox.Show($"{ex}", "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }            
-        }
-
-        #region Делегаты
-        public event Action<ITarget> OnReplenishButton;
-        public event Action<ISource> OnPayButton;
-        public event Action<ITransfer> OnTransferButton;
-        public event Action<ISource> OnRequisitesButton;
-        #endregion
-
-        private void CardItemButton_Click(object sender, EventArgs e)
-        {
-            //var clickButton = (Control)sender;
-            //var nameButton = clickButton.Tag?.ToString();
-
-            //if (CurrentItem is IBankCard card)
-            //{
-            //    if (card.Status != CardStatus.Active) throw new Exception($"Карта на данный момент недоступна. Причина: {card.Reason}.");
-
-            //    if (nameButton == "Пополнить") OnReplenishButton?.Invoke(card);
-            //    else if (nameButton == "Оплатить") OnPayButton?.Invoke(card);
-            //    else if (nameButton == "Перевести") OnTransferButton?.Invoke(card);
-            //    else if (nameButton == "Заблокировать") MessageBox.Show("Пока пусто");
-
-            //}
-            //else if (CurrentItem is PaymentAccount payment)
-            //{
-            //    if (payment.Status != CardStatus.Active) throw new Exception($"Счет на данный момент недоступен. Причина: {payment.Reason}.");
-
-            //    if (nameButton == "Пополнить") OnReplenishButton?.Invoke(payment);
-            //    else if (nameButton == "Оплатить") OnPayButton?.Invoke(payment);
-            //    else if (nameButton == "Перевести") OnTransferButton?.Invoke(payment);
-            //    else if (nameButton == "Реквизиты") OnRequisitesButton?.Invoke(payment);
-            //    else if (nameButton == "Заблокировать") MessageBox.Show("Пока пусто");
-            //}
         }
     }
 }
