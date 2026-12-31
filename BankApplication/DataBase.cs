@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Transactions;
+using System.Windows;
 using System.Windows.Forms;
 using System.Xml.Linq;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
@@ -650,9 +651,7 @@ namespace BankApplication
         
 
         #region Поиск услуг для оплаты и их реквизитов
-
-        // Упростить метод ОСТАНОВИЛСЯ ТУТ
-        public async static Task<IEnumerable<PayCatalog>> FindPayCatCatPayment()
+        public async static Task<IEnumerable<PayCatalog>> FindPayCatalog()
         {
             List<PayCatalog> catalog = [];
 
@@ -671,13 +670,23 @@ namespace BankApplication
 
             while (await reader.ReadAsync())
             {
-                int id = reader.GetInt32(0);
-                int keyDraw = reader.GetInt32(1);
-                string name = reader.GetString(2);
                 int? paymentAccountId = reader.IsDBNull(3) ? null : reader.GetInt32(3);
                 string supportText = reader.IsDBNull(4) ? null : reader.GetString(4);
 
-                if (paymentAccountId != null)
+                if (paymentAccountId == null)
+                {
+                    var element = new PayCatalog
+                    {
+                        Id = reader.GetInt32(0),
+                        KeyDraw = reader.GetInt32(1),
+                        Name = reader.GetString(2),
+                        PaymentAccount = null,
+                        SupportText = supportText
+                    };
+
+                    catalog.Add(element);
+                }
+                else
                 {
                     var payment = new PaymentAccountLegalType
                     {
@@ -701,25 +710,14 @@ namespace BankApplication
 
                     var element = new PayCatalog
                     {
-                        Id = id,
-                        KeyDraw = keyDraw,
-                        Name = name,
+                        Id = reader.GetInt32(0),
+                        KeyDraw = reader.GetInt32(1),
+                        Name = reader.GetString(2),
                         PaymentAccount = payment,
                         SupportText = supportText
                     };
 
                     catalog.Add(element);
-                }
-                else
-                {
-                    var element = new PayCatalog
-                    {
-                        Id = id,
-                        KeyDraw = keyDraw,
-                        Name = name,
-                        PaymentAccount = null,
-                        SupportText = supportText
-                    };
                 }
             }
 
